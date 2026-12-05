@@ -247,6 +247,7 @@ table{font-size:14px}th,td{padding:7px 4px}
         <button type="button" id="treset">Voltar pra data prevista</button>
       </div>
       <div class="chips" id="cooks"></div>
+      <div class="night" id="tstore" style="margin-top:16px"></div>
       <p class="small">Marca cada item quando pôr no carrinho. "Comprei" em branco conta como a sugestão. No preço, digita o que for mais fácil: o da unidade (ou do kg, no frango, banana, cenoura, cebola e alho) e o total sai sozinho, ou o total e a unidade sai sozinha. No que é vendido no peso, põe o peso da etiqueta pra conta ficar exata. Quando você anota quanto pagou, as próximas compras passam a ser estimadas com o seu preço. ✅ = preço confirmado no Baggio Clube.</p>
       <div class="tools"><button type="button" id="limpar">Apagar o que anotei nesta compra</button><span class="msg" id="msg" role="status"></span></div>
     </div>
@@ -285,7 +286,7 @@ table{font-size:14px}th,td{padding:7px 4px}
       <p class="lead">Mudou alguma coisa aqui, o plano inteiro se refaz até o fim de 2028. O que você já marcou e anotou nas compras continua guardado.</p>
       <div class="cfg">
         <label for="inicio">Dia da primeira compra<input type="date" id="inicio"><span class="small">O plano começa nesse dia. As próximas compras seguem a frequência escolhida ao lado.</span></label>
-        <label for="freq">Frequência das compras<select id="freq"><option value="mes">A cada mês (mensal)</option><option value="15d">A cada 15 dias (quinzenal)</option><option value="7d">A cada 7 dias (semanal)</option></select><span class="small">Em 15 dias, a 1ª compra leva os pacotes fechados e a 2ª repõe só o que acaba.</span></label>
+        <label for="freq">Frequência das compras<select id="freq"><option value="mes">A cada mês (mensal)</option><option value="15d">A cada 14 dias (2 semanas / quinzenal)</option><option value="7d">A cada 7 dias (1 semana)</option></select><span class="small">Em 2 semanas, compra exatamente as Semanas A+B e depois C+D (sempre caindo no mesmo dia da semana).</span></label>
         <label for="dia">Dia de cozinhar<select id="dia"></select><span class="small">Toda semana, nesse dia.</span></label>
         <label for="lim">Limite por compra (R$)<input type="text" inputmode="decimal" id="lim"><span class="small">Nos períodos mais baratos, o sistema adianta o que não estraga pra segurar os mais caros dentro dele.</span></label>
       </div>
@@ -354,7 +355,7 @@ const items=[
 {id:"molho",n:"Molho de tomate",ok:1,dur:1,pk:300,p:1.99,b:67,d:[0,0,0,0,0,0,0],q:kg,w:["sachê de 300 g","sachês de 300 g"]},
 {id:"ovos",n:"Ovos",ok:1,pk:20,p:10.90,b:1,d:[1,1,2,1,1,1,1],q:v=>`${Math.round(v)} ovos`,w:["bandeja de 20","bandejas de 20"]},
 {id:"frango",n:"Coxa e sobrecoxa sem dorso",ok:1,pk:1,p:4.67,b:.9,d:[0,0,0,0,0,0,0],q:v=>`${nf(v,1)} porções`,w:["porção (~425 g)","porções (~425 g)"],x:n=>` (uns ${nf(n*.425,2)} kg)`},
-{id:"banana",n:"Banana caturra/nanica",ok:1,pk:1,p:.936,b:1.8,d:[0,0,0,0,0,0,0],q:v=>`${nf(v,0)} bananas`,w:["banana média","bananas médias"],x:n=>` (uns ${nf(n*.125,2)} kg)`},
+{id:"banana",n:"Banana caturra/nanica",ok:1,pk:1,p:.936,b:2,bw:{A:4,B:1,C:2,D:1},d:[0,0,0,0,0,0,0],q:v=>`${nf(v,0)} bananas`,w:["banana média","bananas médias"],x:n=>` (uns ${nf(n*.125,2)} kg)`},
 {id:"cenoura",n:"Cenoura",ok:1,pk:1,p:.348,b:1.8,d:[0,0,0,0,0,0,0],q:v=>`${nf(v,0)} cenouras`,w:["cenoura média","cenouras médias"],x:n=>` (uns ${nf(n*.175,2)} kg)`},
 {id:"cebola",n:"Cebola",ok:1,pk:1,p:1.439,b:.67,d:[0,0,0,0,0,0,0],q:v=>`${nf(v,1)} cebolas`,w:["cebola média","cebolas médias"],x:n=>` (uns ${Math.round(n*120)} g)`},
 {id:"alho",n:"Alho",ok:1,pk:10,p:2.00,b:2.2,d:[0,0,0,0,0,0,0],q:v=>`${Math.round(v)} dentes`,w:["cabeça","cabeças"],x:n=>` (uns ${n*50} g)`},
@@ -483,7 +484,7 @@ const recs=[
 {id:"pao-d",n:"Pão salgado + Rosca doce (Sem. D)",r:"1 pão salgado pro café da manhã + 1 rosca doce pro café da tarde.",h:"Pesa",i:["Massa base (750 g farinha, 7,5 g fermento, 420 ml água morna, 60 ml óleo, 30 g açúcar, 10 g sal)","Pro recheio da rosca doce: 1 colher (sopa) de margarina + 3 colheres (sopa) de açúcar"],s:["Faz a massa base, sova 8–10 min, deixa crescer 1 hora e divide exatamente ao meio.","Metade 1: modela 1 pão salgado tradicional.","Metade 2 (Rosca doce): abre a massa com garrafa ou rolo em retângulo, espalha a margarina por cima e polvilha as 3 colheres de açúcar. Enrola como rocambole e fecha as pontas (ou corta em fatias grossas na assadeira).","Deixa ambos crescerem 30 min e assa a 180 °C por 30 a 35 min."]},
 {id:"bolacha-a",n:"Bolacha amanteigada clássica (Sem. A)",r:"Rende ~28 bolachinhas (4 por dia). Air Fryer.",h:"Pesa",i:["250 g de farinha de trigo (~2 xícaras)","100 g de açúcar (~1/2 xícara)","50 g de margarina (3 colheres de sopa cheias)","1 ovo e 1 pitada de sal"],s:["Mistura a margarina, o açúcar, o ovo e o sal numa tigela. Junta a farinha aos poucos até virar massinha de modelar (se ficar seca, pinga 1 colher de água).","Faz ~28 bolinhas iguais, achata com um garfo e coloca no cesto da airfryer com espaço entre elas.","Assa a 160 °C por 10 a 12 min até dourar as bordas. Espera esfriar totalmente (elas ficam bem crocantes depois de frias) e guarda em pote fechado."]},
 {id:"bolacha-b",n:"Biscoito doce de cenoura (Sem. B)",r:"Rende ~28 biscoitos (4 por dia). Air Fryer.",h:"Pesa",i:["250 g de farinha de trigo","100 g de açúcar + 2 colheres pra passar","50 g de margarina","50 g de cenoura crua bem raladinha (ralo fino)","1 ovo e 1 pitada de sal"],s:["Mistura tudo numa tigela até formar massa de modelar.","Faz ~28 bolinhas, achata de leve e encosta um lado no açúcar cristal.","Assa na airfryer a 160 °C por 12 a 14 min (com o lado do açúcar pra cima)."]},
-{id:"bolacha-c",n:"Cookies macios de banana (Sem. C)",r:"Rende ~21 cookies (3 por dia). Usa 2 bananas congeladas.",h:"Pesa",i:["2 bananas congeladas (descongeladas e bem amassadas)","250 g de farinha de trigo","70 g de açúcar (~1/3 xícara)","40 g de margarina derretida","1 ovo e 1 pitada de sal"],s:["Mistura a banana amassada, o ovo, a margarina derretida, o açúcar e o sal.","Junta a farinha até formar uma massa úmida de cookie (não precisa sovar).","Com uma colher, pinga ~21 porções no cesto da airfryer (forrado ou untado) e achata de leve.","Assa a 160 °C por 12 a 15 min até firmar e dourar as bordas."]},
+{id:"bolacha-c",n:"Cookies macios de banana (Sem. C)",r:"Rende ~21 cookies (3 por dia). Usa 2 bananas congeladas.",h:"Pesa",i:["2 bananas congeladas (descongeladas e bem amassadas)","250 g de farinha de trigo","70 g de açúcar (~1/3 xícara)","40 g de margarina derretida","1 ovo e 1 pitada de sal"],s:["Mistura a banana amassada, o ovo, a margarina derretida, o açúcar e o sal.","Junta a farinha até formar uma massa úmida de cookie (não precisa sovar).","Com uma colher, pinga ~21 porções no cesto da airfryer (forrado ou untado) e achata de leve.","Assa a 160 °C por 12 a 15 min até firmar e dourar as bordas."],tip:"Como leva banana, esse cookie é úmido: guarda em pote fechado na geladeira (dura a semana inteira sem mofar)."},
 {id:"bolacha-d",n:"Palitinhos crocantes caramelizados (Sem. D)",r:"Rende ~28 palitinhos (4 por dia). Air Fryer.",h:"Pesa",i:["250 g de farinha de trigo","50 g de margarina + 1 colher pra pincelar","60 g de açúcar + 2 colheres pra polvilhar","1 ovo e 1 pitada de sal"],s:["Mistura a farinha, 50 g de margarina, 60 g de açúcar, ovo e sal até dar liga.","Abre a massa fina na bancada, espalha um tiquinho de margarina, polvilha açúcar, dobra ao meio e corta em ~28 tirinhas.","Assa na airfryer a 170 °C por 8 a 10 min até dourar e caramelizar (fica de olho nos últimos 2 min pra não queimar)."]},
 {id:"banana-air",n:"Banana caramelizada na Air Fryer (Sem. A)",r:"Sobremesa rápida de 10 minutos.",h:"Pesa",i:["1 banana cortada ao meio no sentido do comprimento","1 colher (chá) de margarina","1 colher (chá) de açúcar"],s:["Passa a margarina na parte cortada da banana e polvilha o açúcar por cima.","Airfryer a 180 °C por 8 a 10 min até borbulhar e dourar."]},
 {id:"pao-tostado",n:"Pão tostado c/ açúcar & Creme de banana (Sem. B)",r:"2 lanches rápidos de 3 minutos.",h:"Jeitos",i:["Pão tostado: 1 fatia de pão + pontinha de margarina + 1 colher (chá) de açúcar","Creme gelado de banana: 1 banana congelada + 1 colher (chá) de açúcar"],s:["<b>Pão tostado:</b> passa margarina e polvilha açúcar na fatia. Airfryer a 180 °C por 3–4 min até caramelizar.","<b>Creme gelado de banana:</b> deixa a banana congelada fora do freezer 5 min, amassa bem com um garfo junto com o açúcar até virar um sorvetinho cremoso."]},
@@ -521,7 +522,7 @@ function compute(){
   C1=S0+DAY;while(new Date(C1).getUTCDay()!==cookW)C1+=DAY;
   N0=Math.round((C1-S0)/DAY);shortN=N0<7?N0:0;
   END=Date.UTC(Math.max(2028,new Date(S0).getUTCFullYear()+2)+1,0,1);
-  const nextStep=(t0,k)=>st.freq==="15d"?t0+k*15*DAY:st.freq==="7d"?t0+k*7*DAY:addM(t0,k);
+  const nextStep=(t0,k)=>st.freq==="15d"?t0+k*14*DAY:st.freq==="7d"?t0+k*7*DAY:addM(t0,k);
   const T=[{t:S0,exp:true}];let base=0;
   for(let i=1;i<400;i++){
     const x=st.trips[i],prev=T[i-1].t;let t=null,exp=false;
@@ -531,7 +532,7 @@ function compute(){
     T.push({t,exp});
   }
   const B=T.map((o,i)=>{const a=o.t,z=i+1<T.length?T[i+1].t:END,need={},cooks=[];let days=0;items.forEach(it=>need[it.id]=0);
-    for(let t=a;t<z;t+=DAY){const p=pos(t);days++;if(p.ix===0)cooks.push({t,v:letter(p.w),n:p.w===0?N0:7});items.forEach(it=>{need[it.id]+=it.b/7+it.d[p.ix]})}
+    for(let t=a;t<z;t+=DAY){const p=pos(t),wk=letter(p.w);days++;if(p.ix===0)cooks.push({t,v:wk,n:p.w===0?N0:7});items.forEach(it=>{const bv=it.bw?it.bw[wk]:it.b;need[it.id]+=bv/7+it.d[p.ix]})}
     return {a,z,days,cooks,need,exp:o.exp}});
   /* unit = preço que vale pra estimar; começa no preço padrão e passa a ser o último que você informou */
   const stock={},unit={},uWhen={};items.forEach(it=>{stock[it.id]=0;unit[it.id]=it.p;uWhen[it.id]=null});
@@ -609,7 +610,7 @@ function ledger(){
   const ys=y=>{const ts=years[y],tot=ts.reduce((s,t)=>s+cost(t),0),a=Math.max(S0,Date.UTC(+y,0,1)),z=Math.min(END,Date.UTC(+y+1,0,1)),meses=Math.max(1,(z-a)/MES);return {tot,n:ts.length,porCompra:tot/ts.length,meses}};
   $("ledger").innerHTML=Object.keys(years).map(y=>{const s=ys(y);return `<div class="yr"><h3>${y}</h3><p class="ysum">Total <b>${brl(s.tot)}</b> em ${s.n} ${pl(s.n,"compra","compras")}. Média de <b>${brl(s.porCompra)}</b> por compra.</p>${years[y].map(t=>{const d=new Date(t.a);const val=t.done?brl(t.est):t.nGot?`${t.pct}% marcado`:brl(t.est);return `<button type="button" class="lrow${t.i===cur?" on":""}${t.done?" done":""}${t.late?" late":""}" data-i="${t.i}" aria-label="Compra ${t.i+1}, ${dmy(t.a)}"><span class="m">${d.getUTCDate()} ${MA[d.getUTCMonth()]}${t.done?" ✓":""}</span><span class="track"><i style="width:${(t.est/max*100).toFixed(1)}%"></i>${!t.done&&t.nGot?`<u style="width:${(t.gotEst/max*100).toFixed(1)}%"></u>`:""}<s style="left:${(st.lim/max*100).toFixed(1)}%"></s>${t.filled?`<b style="left:calc(${(t.paid/max*100).toFixed(1)}% - 2px)"></b>`:""}</span><span class="v">${val}</span></button>`}).join("")}</div>`}).join("");
   const sum=trips.reduce((s,t)=>s+cost(t),0),meses=(END-S0)/MES,spent=trips.filter(t=>t.done).reduce((s,t)=>s+cost(t),0),over=trips.filter(t=>t.est>st.lim+.01).length;
-  const freqTxt=st.freq==="15d"?"a cada 15 dias":st.freq==="7d"?"toda semana":"uma por mês";
+  const freqTxt=st.freq==="15d"?"a cada 14 dias (2 semanas)":st.freq==="7d"?"a cada 7 dias (1 semana)":"uma por mês";
   $("allsub").textContent=`${trips.length} compras, ${freqTxt}, de ${dmy(trips[0].a)} até ${dmy(END-DAY)}. Feitas: ${trips.filter(t=>t.done).length}. ${over?`${over} ${pl(over,"compra passa","compras passam")} do seu limite mesmo adiantando o que não estraga (a primeira é sempre a mais cara: a despensa começa vazia).`:"Todas ficam dentro do seu limite."} Toca numa compra pra abrir a lista dela.`;
   $("allsum").innerHTML=`<div><b>${brl(sum)}</b><span>Total até ${dmy(END-DAY)}</span></div><div><b>${brl(sum/trips.length)}</b><span>${st.freq==="mes"?"Média por compra (por mês)":"Média por compra"}</span></div><div><b>${brl(sum/meses)}</b><span>Média por mês${spent?`. Já gastou ${brl(spent)}`:""}</span></div>`;
 }
@@ -624,7 +625,7 @@ function statusLine(t){
   else if(t.late){s.className="status late";s.textContent=`A data desta compra já passou. Se já comprou, toca em "Fiz essa compra"; se ainda não, muda a data pra quando for.`}
   else if(t.i===0){s.className="status";s.textContent="É a primeira compra. A despensa começa vazia, então ela leva pacotes inteiros que duram mais de um mês."}
   else if(x.d){s.className="status";s.textContent="Data marcada por você. As compras depois desta contam a partir dela."}
-  else{const per=st.freq==="15d"?"15 dias":st.freq==="7d"?"7 dias":"um mês";s.className="status";s.textContent=`Data prevista: ${per} depois da compra anterior. Se for comprar em outro dia, muda a data lá embaixo e o resto se ajusta.`}
+  else{const per=st.freq==="15d"?"14 dias (2 semanas)":st.freq==="7d"?"7 dias":"um mês";s.className="status";s.textContent=`Data prevista: ${per} depois da compra anterior. Se for comprar em outro dia, muda a data lá embaixo e o resto se ajusta.`}
   $("tdone").textContent=t.done?"Desfazer: ainda não comprei":"Fiz essa compra";
   $("tdone").className=t.done?"":t.nBuy&&t.nGot===t.nBuy?"go":"dark";
 }
@@ -637,6 +638,12 @@ function renderTrip(){
   $("tdate").value=iso(t.a);
   $("treset").hidden=!(t.i>0&&x.d&&!t.done);
   $("cooks").innerHTML=t.cooks.map(c=>`<span class="chip">${dm(c.t)}: semana ${c.v}, ${WEEKS[c.v].t.toLowerCase()}${c.n<7?`, curta (${c.n} ${pl(c.n,"dia","dias")})`:""}</span>`).join("");
+  const stBox=t.days<=9
+    ?`<b>Chegou do mercado (modo semanal — ${t.days} dias):</b> quase nada precisa congelar antes! <b>Ovos, cenoura e margarina:</b> geladeira. <b>Banana, cebola e alho:</b> fora da geladeira. <b>Molho de tomate:</b> assim que abrir no domingo, congela os 3/4 restantes em potinhos ou forminha de gelo. <b>Fermento aberto:</b> fechado com pregador na geladeira.`
+    :t.days<=18
+    ?`<b>Chegou do mercado (modo 15 dias — ${t.days} dias):</b> <b>Frango:</b> separa em 2 saquinhos (~425 g cada) e congela o da 2ª semana. <b>Banana:</b> deixa metade fresca pra 1ª semana e <b>descasca e congela a outra metade em rodelas</b> até o dia 3. <b>Cenoura:</b> guarda seca, sem lavar, em saco fechado na gaveta da geladeira (dura 15+ dias fácil). <b>Ovos:</b> prateleira interna da geladeira (nunca na porta). <b>Molho de tomate:</b> abriu no domingo, congela o que sobrar.`
+    :`<b>Chegou do mercado (modo mensal — ${t.days} dias):</b> <b>Frango:</b> separa em 4 saquinhos (~425 g) no freezer. <b>Banana:</b> come 4 frescas na Semana A e <b>descasca e congela as outras 4 em rodelas</b> até o dia 3 (pras Semanas B, C e D). <b>Cenoura:</b> guarda seca, sem lavar, em saco fechado na geladeira (dura 3 semanas); pra 4ª semana, pica 350 g, ferve 2 min e congela (ou guarda em pote com água trocando a cada 5 dias). <b>Ovos:</b> prateleira interna da geladeira sem lavar (dura 30 dias). <b>Cebola e alho:</b> local seco e arejado fora da geladeira. <b>Molho de tomate:</b> abriu no 1º domingo, congela 3 porções de 75 g. <b>Fermento aberto:</b> bem fechado na geladeira.`;
+  $("tstore").innerHTML=stBox;
   $("tot").innerHTML=totHTML(t);
   $("tlist").innerHTML=t.rows.map(r=>{
     const it=r.it,qv=r.qv==null?"":r.qv,pu=PU[it.id];

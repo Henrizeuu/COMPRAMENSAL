@@ -1,7 +1,7 @@
 /* Guarda o site no celular pra abrir sem internet (no mercado, por exemplo).
    Sempre tenta pegar a versão nova primeiro; sem internet, usa a guardada.
    Não mexe nos pedidos pro GitHub (salvamento dos dados). */
-const CACHE = "marmitas-v4";
+const CACHE = "marmitas-v6";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
