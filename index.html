@@ -246,7 +246,7 @@ table{font-size:14px}th,td{padding:7px 4px}
         <button type="button" id="treset">Voltar pra data prevista</button>
       </div>
       <div class="chips" id="cooks"></div>
-      <p class="small">Marca cada item quando pôr no carrinho. "Comprei" em branco conta como a sugestão. No preço, digita o que for mais fácil: o da unidade (ou do kg, no frango, batata, cebola e alho) e o total sai sozinho, ou o total e a unidade sai sozinha. No que é vendido no peso, põe o peso da etiqueta pra conta ficar exata. Quando você anota quanto pagou, as próximas compras passam a ser estimadas com o seu preço. ✅ = preço normal confirmado no encarte do Baggio; o resto começa com estimativas de novembro de 2026.</p>
+      <p class="small">Marca cada item quando pôr no carrinho. "Comprei" em branco conta como a sugestão. No preço, digita o que for mais fácil: o da unidade (ou do kg, no frango, banana, cenoura, cebola e alho) e o total sai sozinho, ou o total e a unidade sai sozinha. No que é vendido no peso, põe o peso da etiqueta pra conta ficar exata. Quando você anota quanto pagou, as próximas compras passam a ser estimadas com o seu preço. ✅ = preço confirmado no Baggio Clube.</p>
       <div class="tools"><button type="button" id="limpar">Apagar o que anotei nesta compra</button><span class="msg" id="msg" role="status"></span></div>
     </div>
   </section>
@@ -273,7 +273,7 @@ table{font-size:14px}th,td{padding:7px 4px}
   <section class="page" id="receitas" hidden>
     <div class="wrap pg">
       <h2>Receitas</h2>
-      <p class="lead">O pão, o feijão e o arroz são iguais em toda semana. O resto do dia de cozinhar está na página Semana. Óleo: 1 ml pesa 0,92 g. Água: 1 ml pesa 1 g.</p>
+      <p class="lead">Aqui estão as 4 variações de pão, as 4 bolachas/doces de airfryer e as bases de arroz e feijão. O passo a passo completo do domingo está na página Semana.</p>
       <div class="recs" id="recs"></div>
     </div>
   </section>
@@ -340,97 +340,142 @@ const toNum=s=>{if(s==null||s==="")return null;const v=parseFloat(String(s).repl
 const now=new Date(),TODAY=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
 /* compras. b = gasto no dia de cozinhar; d = gasto em cada dia (índice 0 = dia de cozinhar); pk = tamanho do que se compra. dur = não estraga (pode ser comprado adiantado) */
 const items=[
-{id:"arroz",n:"Arroz parboilizado",ok:1,dur:1,pk:1000,p:4.49,b:1170,d:[0,0,0,0,0,0,0],q:kg,w:["pacote de 1 kg","pacotes de 1 kg"]},
-{id:"feijao",n:"Feijão preto",ok:1,dur:1,pk:1000,p:8.49,b:750,d:[0,0,0,0,0,0,0],q:kg,w:["pacote de 1 kg","pacotes de 1 kg"]},
-{id:"macarrao",n:"Macarrão",dur:1,pk:500,p:3.30,b:250,d:[0,0,0,0,0,0,0],q:kg,w:["pacote de 500 g","pacotes de 500 g"]},
-{id:"farinha",n:"Farinha de trigo",dur:1,pk:1000,p:4.30,b:1050,d:[0,0,0,0,100,0,0],q:kg,w:["pacote de 1 kg","pacotes de 1 kg"]},
-{id:"fermento",n:"Fermento biológico seco",pk:125,p:11.00,b:20,d:[0,0,0,0,1.5,0,0],q:kg,w:["pacote de 125 g","pacotes de 125 g"]},
-{id:"acucar",n:"Açúcar",dur:1,pk:1000,p:4.50,b:36,d:[0,0,0,0,0,0,0],q:kg,w:["pacote de 1 kg","pacotes de 1 kg"]},
-{id:"sal",n:"Sal",dur:1,pk:1000,p:2.70,b:50,d:[1,1,1,1,2,1,1],q:kg,w:["pacote de 1 kg","pacotes de 1 kg"]},
-{id:"oleo",n:"Óleo de soja",ok:1,dur:1,pk:900,p:8.99,b:145,d:[10,15,10,10,15,10,10],q:lt,w:["frasco de 900 ml","frascos de 900 ml"]},
-{id:"molho",n:"Molho de tomate",ok:1,dur:1,pk:300,p:1.79,b:210,d:[0,0,0,0,0,0,0],q:kg,w:["sachê de 300 g","sachês de 300 g"]},
-{id:"ovos",n:"Ovos",ok:1,pk:20,p:12.90,b:0,d:[2,2,2,2,2,2,2],q:v=>`${Math.round(v)} ovos`,w:["bandeja de 20","bandejas de 20"]},
-{id:"frango",n:"Coxa e sobrecoxa",pk:1,p:3.13,b:2,d:[0,0,0,0,0,0,0],q:v=>`${nf(v,1)} pedaços`,w:["pedaço","pedaços"],x:n=>` (uns ${nf(n*.25,2)} kg)`},
-{id:"batata",n:"Batata",pk:1,p:1.17,b:2,d:[0,0,0,0,0,0,0],q:v=>`${nf(v,1)} batatas`,w:["batata média","batatas médias"],x:n=>` (uns ${nf(n*.15,2)} kg)`},
-{id:"cebola",n:"Cebola",pk:1,p:1.25,b:.7,d:[0,0,0,0,0,0,0],q:v=>`${nf(v,1)} cebolas`,w:["cebola média","cebolas médias"],x:n=>` (uns ${n*150} g)`},
-{id:"alho",n:"Alho",pk:10,p:1.40,b:7,d:[0,1,0,0,0,0,0],q:v=>`${Math.round(v)} dentes`,w:["cabeça","cabeças"],x:n=>` (uns ${n*10} dentes)`}
+{id:"arroz",n:"Arroz branco tipo 1",ok:1,dur:1,pk:5000,p:21.99,b:1150,d:[0,0,0,0,0,0,0],q:kg,w:["pacote de 5 kg","pacotes de 5 kg"]},
+{id:"feijao",n:"Feijão carioca ou preto",ok:1,dur:1,pk:1000,p:5.99,b:450,d:[0,0,0,0,0,0,0],q:kg,w:["pacote de 1 kg","pacotes de 1 kg"]},
+{id:"macarrao",n:"Macarrão",ok:1,dur:1,pk:500,p:2.99,b:375,d:[0,0,0,0,0,0,0],q:kg,w:["pacote de 500 g","pacotes de 500 g"]},
+{id:"farinha",n:"Farinha de trigo",ok:1,dur:1,pk:1000,p:3.39,b:1000,d:[0,0,0,0,0,0,0],q:kg,w:["pacote de 1 kg","pacotes de 1 kg"]},
+{id:"fermento",n:"Fermento biológico seco",ok:1,dur:1,pk:10,p:1.49,b:7.5,d:[0,0,0,0,0,0,0],q:kg,w:["sachê de 10 g","sachês de 10 g"]},
+{id:"acucar",n:"Açúcar",ok:1,dur:1,pk:1000,p:3.99,b:230,d:[0,0,0,0,0,0,0],q:kg,w:["pacote de 1 kg","pacotes de 1 kg"]},
+{id:"sal",n:"Sal refinado",ok:1,dur:1,pk:1000,p:2.99,b:40,d:[1,1,1,1,1,1,1],q:kg,w:["pacote de 1 kg","pacotes de 1 kg"]},
+{id:"oleo",n:"Óleo de soja",ok:1,dur:1,pk:900,p:8.99,b:180,d:[5,5,5,5,5,5,5],q:lt,w:["frasco de 900 ml","frascos de 900 ml"]},
+{id:"margarina",n:"Margarina",ok:1,pk:500,p:9.99,b:50,d:[9,9,9,9,9,9,9],q:kg,w:["pote de 500 g","potes de 500 g"]},
+{id:"molho",n:"Molho de tomate",ok:1,dur:1,pk:300,p:1.99,b:75,d:[0,0,0,0,0,0,0],q:kg,w:["sachê de 300 g","sachês de 300 g"]},
+{id:"ovos",n:"Ovos",ok:1,pk:20,p:10.90,b:1,d:[1,1,2,1,1,1,1],q:v=>`${Math.round(v)} ovos`,w:["bandeja de 20","bandejas de 20"]},
+{id:"frango",n:"Coxa e sobrecoxa sem dorso",ok:1,pk:1,p:4.67,b:1,d:[0,0,0,0,0,0,0],q:v=>`${nf(v,1)} porções`,w:["porção (~425 g)","porções (~425 g)"],x:n=>` (uns ${nf(n*.425,2)} kg)`},
+{id:"banana",n:"Banana caturra/nanica",ok:1,pk:1,p:.936,b:2,d:[0,0,0,0,0,0,0],q:v=>`${nf(v,0)} bananas`,w:["banana média","bananas médias"],x:n=>` (uns ${nf(n*.125,2)} kg)`},
+{id:"cenoura",n:"Cenoura",ok:1,pk:1,p:.348,b:2,d:[0,0,0,0,0,0,0],q:v=>`${nf(v,0)} cenouras`,w:["cenoura média","cenouras médias"],x:n=>` (uns ${nf(n*.175,2)} kg)`},
+{id:"cebola",n:"Cebola",ok:1,pk:1,p:1.439,b:.72,d:[0,0,0,0,0,0,0],q:v=>`${nf(v,1)} cebolas`,w:["cebola média","cebolas médias"],x:n=>` (uns ${Math.round(n*120)} g)`},
+{id:"alho",n:"Alho",ok:1,pk:10,p:2.00,b:2.5,d:[0,0,0,0,0,0,0],q:v=>`${Math.round(v)} dentes`,w:["cabeça","cabeças"],x:n=>` (uns ${n*50} g)`},
+{id:"tempero",n:"Páprica + Colorau (granel)",ok:1,dur:1,pk:70,p:1.68,b:16,d:[0,0,0,0,0,0,0],q:kg,w:["porção de 70 g","porções de 70 g"]},
+{id:"sabonete",n:"Sabonete em barra",ok:1,dur:1,pk:8,p:2.99,b:0,d:[1,1,1,1,1,1,1],q:v=>`${Math.round(v)} dias`,w:["unidade","unidades"]},
+{id:"desodorante",n:"Desodorante aerossol",ok:1,dur:1,pk:31,p:14.99,b:0,d:[1,1,1,1,1,1,1],q:v=>`${Math.round(v)} dias`,w:["frasco","frascos"]},
+{id:"shampoo",n:"Shampoo",ok:1,dur:1,pk:31,p:12.99,b:0,d:[1,1,1,1,1,1,1],q:v=>`${Math.round(v)} dias`,w:["frasco","frascos"]},
+{id:"cremedental",n:"Creme dental",ok:1,dur:1,pk:31,p:7.99,b:0,d:[1,1,1,1,1,1,1],q:v=>`${Math.round(v)} dias`,w:["tubo","tubos"]},
+{id:"papel",n:"Papel higiênico (4 rolos)",ok:1,dur:1,pk:31,p:6.99,b:0,d:[1,1,1,1,1,1,1],q:v=>`${Math.round(v)} dias`,w:["pacote","pacotes"]},
+{id:"detergente",n:"Detergente líquido (500 ml)",ok:1,dur:1,pk:16,p:2.29,b:0,d:[1,1,1,1,1,1,1],q:v=>`${Math.round(v)} dias`,w:["frasco","frascos"]},
+{id:"sabao",n:"Sabão em pó",ok:1,dur:1,pk:31,p:26.90,b:0,d:[1,1,1,1,1,1,1],q:v=>`${Math.round(v)} dias`,w:["caixa/pacote","caixas/pacotes"]},
+{id:"aguasani",n:"Água sanitária (1 L)",ok:1,dur:1,pk:31,p:3.99,b:0,d:[1,1,1,1,1,1,1],q:v=>`${Math.round(v)} dias`,w:["garrafa","garrafas"]},
+{id:"esponja",n:"Esponja de louça",ok:1,dur:1,pk:31,p:1.49,b:0,d:[1,1,1,1,1,1,1],q:v=>`${Math.round(v)} dias`,w:["unidade","unidades"]}
 ];
 const buyLabel=(it,n)=>`${n} ${pl(n,it.w[0],it.w[1])}${it.x?it.x(n):""}`;
-/* como cada coisa é vendida: m = kg (ou litro) por embalagem; kg = vendido no peso, com o peso médio de cada unidade */
-const PU={arroz:{m:1},feijao:{m:1},macarrao:{m:.5},farinha:{m:1},fermento:{m:.125},acucar:{m:1},sal:{m:1},oleo:{m:.9,l:1},molho:{m:.3},ovos:{ovo:20},frango:{kg:.25,e:"o pedaço"},batata:{kg:.15,e:"a batata"},cebola:{kg:.15,e:"a cebola"},alho:{kg:.045,e:"a cabeça"}};
-const uLabel=it=>PU[it.id].kg?"R$ o kg":`R$ ${it.w[0].split(" ")[0]==="bandeja"?"a":"o"} ${it.w[0].split(" ")[0]}`;
+/* como cada coisa é vendida: m = kg (ou litro) por embalagem; kg = vendido no peso; un = vendido por unidade */
+const PU={arroz:{m:5},feijao:{m:1},macarrao:{m:.5},farinha:{m:1},fermento:{m:.01},acucar:{m:1},sal:{m:1},oleo:{m:.9,l:1},margarina:{m:.5},molho:{m:.3},ovos:{ovo:20},frango:{kg:.425,e:"a porção"},banana:{kg:.125,e:"a banana"},cenoura:{kg:.175,e:"a cenoura"},cebola:{kg:.12,e:"a cebola"},alho:{kg:.05,e:"a cabeça"},tempero:{m:.07},sabonete:{un:1},desodorante:{un:1},shampoo:{un:1},cremedental:{un:1},papel:{un:1},detergente:{un:1},sabao:{un:1},aguasani:{un:1},esponja:{un:1}};
+const uLabel=it=>{if(PU[it.id].kg)return "R$ o kg";const w0=it.w[0].split(" ")[0];const fem=w0==="bandeja"||w0==="unidade"||w0==="porção"||w0==="garrafa"||w0==="caixa/pacote";return `R$ ${fem?"a":"o"} ${w0}`};
 const fx=v=>v==null||!isFinite(v)?"":v.toFixed(2).replace(".",",");
-const perTxt=r=>{const pu=PU[r.it.id];if(r.uPrice==null)return "";if(pu.kg)return `${brl(r.uPrice)} o kg${r.act>0?`, ${brl(r.paid/r.act)} ${pu.e}`:""}`;if(pu.ovo)return `${brl(r.uPrice/pu.ovo)} o ovo, ${brl(r.uPrice/pu.ovo*12)} a dúzia`;return `${brl(r.uPrice/pu.m)} ${pu.l?"o litro":"o kg"}`};
-/* a semana: o que é igual toda semana (café, lanche, à noite) */
-const daily=[
-{c:"Pãozinho docinho da semana passada e 1 ovo frito",l:"2 pãezinhos docinhos quentinhos"},
-{c:"2 fatias de pão e 1 ovo mexido",l:'<a href="#r-alho">Pão de alho</a> (2 fatias)'},
-{c:"2 fatias de pão e 1 ovo cozido",l:"2 pãezinhos docinhos"},
-{c:"2 fatias de pão e 1 ovo frito",l:"2 pãezinhos docinhos"},
-{c:"2 fatias de pão e 1 ovo mexido",l:'<a href="#r-frigideira">Pão de frigideira</a> (3 discos)'},
-{c:"2 fatias de pão e 1 ovo cozido",l:"2 pãezinhos docinhos"},
-{c:"2 fatias de pão e 1 ovo frito",l:'<a href="#r-ovopao">Pão com ovo mexido</a>'}
-];
+const perTxt=r=>{const pu=PU[r.it.id];if(r.uPrice==null)return "";if(pu.kg)return `${brl(r.uPrice)} o kg${r.act>0?`, ${brl(r.paid/r.act)} ${pu.e}`:""}`;if(pu.ovo)return `${brl(r.uPrice/pu.ovo)} o ovo, ${brl(r.uPrice/pu.ovo*12)} a dúzia`;if(pu.un)return `${brl(r.uPrice)} a unidade`;return `${brl(r.uPrice/pu.m)} ${pu.l?"o litro":"o kg"}`};
 const SLOTS=["1a","1j","2a","2j","3a","3j","4a","4j","5a","5j","6a","6j","7a","7j"];
-const OVO=new Set(["2a","3j","4j","5a","6j","7j"]);
-const O_TYPE={n:"Arroz, feijão e ovo",c:"O",comp:["arroz","feijao"],extra:"frita 1 ovo na hora"};
-/* os 4 cardápios. Todos usam as mesmas quantidades por semana: 2 pedaços de frango, 2 batatas, 250 g de macarrão, 210 g de molho, 105 g de cebola, 28 g de alho */
+/* os 4 cardápios. Todos usam as mesmas quantidades por domingo: 1.150 g arroz, 450 g feijão, 375 g macarrão, 1.000 g farinha (750 g pão + 250 g bolacha/doce), 7,5 g fermento, 425 g frango sem dorso, 9 ovos, 350 g cenoura, 85 g cebola, 2–3 dentes alho, 75 g molho de tomate, 16 g páprica+colorau */
 const WEEKS={
-A:{t:"Frango ensopado",r:"Frango ensopado, batata assada na airfryer e macarrão ao molho.",
- types:{F:{n:"Frango ensopado",c:"F",comp:["arroz","feijao","frango"]},B:{n:"Batata assada",c:"B",comp:["arroz","feijao","batata"]},M:{n:"Macarrão ao molho",c:"M",comp:["macarrao"]}},
- slots:{"1a":"B","1j":"F","2j":"B","3a":"M","4a":"F","5j":"M","6a":"F","7a":"F"},
- comps:{frango:["Frango ensopado pronto",400],batata:["Batata assada pronta",220],macarrao:["Macarrão ao molho pronto",760]},
- pesa:[["Frango (coxa e sobrecoxa)","2 pedaços (uns 500 g)"],["Batata","300 g (2 médias)"],["Macarrão","250 g"],["Molho de tomate","210 g: 60 g no frango, 150 g no macarrão"],["Cebola","105 g: 35 g no feijão, 35 g no frango, 35 g no macarrão"],["Alho","28 g (7 dentes): 8 g feijão, 8 g arroz, 4 g frango, 4 g batata, 4 g macarrão"],["Óleo","80 ml (74 g): 15 feijão, 30 arroz, 15 frango, 15 batata, 5 macarrão"],["Sal","40 g: 10 feijão, 15 arroz, 3 frango, 2 batata, 10 na água do macarrão"],["Água","200 ml no frango, 2,5 L pra cozinhar o macarrão, 100 ml no molho"]],
- s:["<b>Frango ensopado:</b> doura os 2 pedaços em 15 ml de óleo, 4 min de cada lado. Junta 35 g de cebola picada e 4 g de alho, mexe 1 min. Põe 60 g de molho, 200 ml de água e 3 g de sal. Tampa e deixa 40 min em fogo baixo (ou 15 min na pressão). Tira pele e osso, desfia e mistura no molho da panela.",
-  "<b>Batata assada:</b> corta os 300 g de batata em rodelas de 1 cm e mistura com 15 ml de óleo, 4 g de alho amassado e 2 g de sal. Airfryer a 200 °C por 20 a 25 min, sacudindo na metade.",
-  "<b>Macarrão ao molho:</b> 2,5 L de água fervendo com 10 g de sal. Cozinha os 250 g de macarrão 2 min a menos do que diz o pacote e escorre. Na mesma panela, refoga 35 g de cebola e 4 g de alho em 5 ml de óleo, junta 150 g de molho e 100 ml de água, ferve 5 min e mistura o macarrão."]},
-B:{t:"Escondidinho",r:"Escondidinho de frango com purê, frango de panela, macarrão ao molho e sopa de feijão com macarrão.",
- types:{E:{n:"Escondidinho de frango",c:"B",comp:["arroz","recheio","pure"]},P:{n:"Frango de panela",c:"F",comp:["arroz","feijao","frangop"]},M:{n:"Macarrão ao molho",c:"M",comp:["macarrao"]},S:{n:"Sopa de feijão com macarrão",c:"S",comp:["sopa"]}},
- slots:{"1a":"E","1j":"P","2j":"E","3a":"M","4a":"S","5j":"M","6a":"P","7a":"S"},
- sopa:.25,
- comps:{recheio:["Recheio de frango pronto",220],pure:["Purê pronto",380],frangop:["Frango de panela pronto",140],macarrao:["Macarrão ao molho pronto",540],sopa:["Sopa pronta",1000]},
- pesa:[["Frango (coxa e sobrecoxa)","2 pedaços (uns 500 g)"],["Batata","300 g (2 médias)"],["Macarrão","250 g: 175 g no macarrão ao molho, 75 g na sopa"],["Molho de tomate","210 g: 60 g no recheio, 150 g no macarrão"],["Cebola","105 g: 35 g feijão, 15 g frango, 20 g recheio, 35 g macarrão"],["Alho","28 g (7 dentes): 8 g feijão, 8 g arroz, 4 g frango, 4 g purê, 4 g macarrão"],["Óleo","80 ml (74 g): 15 feijão, 30 arroz, 10 frango, 5 recheio, 15 purê, 5 macarrão"],["Sal","40 g: 10 feijão, 15 arroz, 3 frango, 2 purê, 10 na água do macarrão"],["Água","2 L pro macarrão, 100 ml no molho, 400 ml na sopa"]],
- s:["<b>Frango de panela (os 2 pedaços):</b> tempera com 4 g de alho e 3 g de sal. Panela tampada, fogo baixo, com 10 ml de óleo e 15 g de cebola, 30 min, virando e pingando água se grudar. Destampa 5 min pra dourar. Tira pele e osso e desfia os 2.",
-  "<b>Divide o frango:</b> pesa o frango desfiado e separa a metade. Uma metade é o frango de panela. A outra vai pra frigideira com 5 ml de óleo, 20 g de cebola e 60 g de molho por 5 min: é o recheio do escondidinho.",
-  "<b>Purê:</b> descasca os 300 g de batata, corta em cubos e cozinha 15 min em água sem sal. Escorre guardando 50 ml da água. Amassa quente com 15 ml de óleo, 4 g de alho amassado, 2 g de sal e a água guardada.",
-  "<b>Macarrão ao molho:</b> 2 L de água fervendo com 10 g de sal, cozinha 175 g de macarrão 2 min a menos do que diz o pacote e escorre. Refoga 35 g de cebola e 4 g de alho em 5 ml de óleo, junta 150 g de molho e 100 ml de água, ferve 5 min e mistura.",
-  "<b>Sopa de feijão com macarrão:</b> depois de pesar o feijão pronto, separa 25% dele (a conta aparece embaixo). Junta 400 ml de água, ferve, põe 75 g de macarrão cru e cozinha 10 min mexendo."]},
-C:{t:"Frango assado",r:"Frango assado na airfryer com molho, batata ao murro e macarrão ao molho.",
- types:{F:{n:"Frango assado ao molho",c:"F",comp:["arroz","feijao","frango"]},B:{n:"Batata ao murro",c:"B",comp:["arroz","feijao","batata"]},M:{n:"Macarrão ao molho",c:"M",comp:["macarrao"]}},
- slots:{"1a":"B","1j":"F","2j":"B","3a":"M","4a":"F","5j":"M","6a":"F","7a":"F"},
- comps:{frango:["Frango assado pronto, com molho",360],batata:["Batata ao murro pronta",230],macarrao:["Macarrão ao molho pronto",760]},
- pesa:[["Frango (coxa e sobrecoxa)","2 pedaços (uns 500 g)"],["Batata","300 g (2 médias)"],["Macarrão","250 g"],["Molho de tomate","210 g: 60 g no frango, 150 g no macarrão"],["Cebola","105 g: 35 g no feijão, 35 g no frango, 35 g no macarrão"],["Alho","28 g (7 dentes): 8 g feijão, 8 g arroz, 4 g frango, 4 g batata, 4 g macarrão"],["Óleo","80 ml (74 g): 15 feijão, 30 arroz, 15 frango, 15 batata, 5 macarrão"],["Sal","40 g: 10 feijão, 15 arroz, 3 frango, 2 batata, 10 na água do macarrão"],["Água","2,5 L pra cozinhar o macarrão, 100 ml no molho"]],
- s:["<b>Frango assado:</b> tempera os 2 pedaços com 4 g de alho amassado e 3 g de sal. Airfryer a 200 °C por 25 a 30 min, virando na metade. Tira pele e osso e desfia. Numa frigideira, 15 ml de óleo e 35 g de cebola por 3 min, junta 60 g de molho, 2 min, e mistura o frango.",
-  "<b>Batata ao murro:</b> cozinha as 2 batatas inteiras, com casca (300 g), por 15 min. Amassa cada uma com a palma da mão por cima de um pano. Põe por cima 15 ml de óleo, 4 g de alho amassado e 2 g de sal. Airfryer a 200 °C por 15 min.",
-  "<b>Macarrão ao molho:</b> igual à semana A: 2,5 L de água com 10 g de sal, 250 g de macarrão 2 min a menos do que diz o pacote. Molho: 35 g de cebola e 4 g de alho em 5 ml de óleo, 150 g de molho e 100 ml de água, 5 min."]},
-D:{t:"Macarronada",r:"Macarronada de frango, picadinho de frango, batata dourada e sopa de feijão com macarrão.",
- types:{P:{n:"Picadinho de frango",c:"F",comp:["arroz","feijao","picadinho"]},B:{n:"Batata dourada",c:"B",comp:["arroz","feijao","batata"]},N:{n:"Macarronada de frango",c:"M",comp:["macarronada"]},S:{n:"Sopa de feijão com macarrão",c:"S",comp:["sopa"]}},
- slots:{"1a":"B","1j":"P","2j":"B","3a":"N","4a":"S","5j":"N","6a":"P","7a":"S"},
- sopa:.25,
- comps:{picadinho:["Picadinho pronto",260],batata:["Batata dourada pronta",230],macarronada:["Macarronada pronta",600],sopa:["Sopa pronta",1100]},
- pesa:[["Frango (coxa e sobrecoxa)","2 pedaços (uns 500 g)"],["Batata","300 g (2 médias)"],["Macarrão","250 g: 125 g na macarronada, 125 g na sopa"],["Molho de tomate","210 g: 60 g no picadinho, 150 g na macarronada"],["Cebola","105 g: 35 g feijão, 35 g picadinho, 35 g macarronada"],["Alho","28 g (7 dentes): 8 g feijão, 8 g arroz, 4 g picadinho, 4 g macarronada, 4 g batata"],["Óleo","80 ml (74 g): 15 feijão, 30 arroz, 15 picadinho, 5 macarronada, 15 batata"],["Sal","40 g: 10 feijão, 15 arroz, 3 nos frangos, 2 batata, 10 na água do macarrão"],["Água","1 L pra cozinhar o frango, 100 ml no picadinho, 2 L pro macarrão, 100 ml na sopa"]],
- s:["<b>Picadinho (1 pedaço):</b> com uma faca, tira a carne crua do osso, sem pele, e corta em cubinhos. Refoga em 15 ml de óleo por 5 min. Junta 35 g de cebola e 4 g de alho, 1 min. Põe 60 g de molho, 100 ml de água e 2 g de sal, tampa e deixa 20 min.",
-  "<b>Frango da macarronada (o outro pedaço):</b> cozinha em 1 L de água com 1 g de sal por 25 min. Desfia sem pele e osso. Guarda 300 ml desse caldo pra sopa.",
-  "<b>Macarronada:</b> 2 L de água fervendo com 10 g de sal, cozinha 125 g de macarrão 2 min a menos do que diz o pacote. Refoga 35 g de cebola e 4 g de alho em 5 ml de óleo, junta 150 g de molho, 100 ml do caldo e o frango desfiado, 5 min, e mistura o macarrão.",
-  "<b>Sopa de feijão com macarrão:</b> separa 25% do feijão pronto (a conta aparece embaixo), junta os 300 ml de caldo do frango e 100 ml de água, ferve, põe 125 g de macarrão cru e cozinha 10 min mexendo.",
-  "<b>Batata dourada:</b> corta os 300 g em cubos de 2 cm, cozinha 10 min em água e escorre. Doura numa frigideira com 15 ml de óleo, 4 g de alho e 2 g de sal, uns 8 min."]}
+A:{t:"Frango assado & Amanteigado",r:"Frango assado na airfryer com cenoura, omelete de forno, macarrão ao molho, pão tradicional e bolacha amanteigada.",
+ bread:{n:"Pão tradicional (2 pães médios)",id:"pao",calc:m=>m?`2 pães de ${Math.round(m/2)} g cada (fatia e congela 1).`:"Divide a massa em 2 partes iguais."},
+ sweet:{n:"Bolacha amanteigada na airfryer",id:"bolacha-a",exp:460,div:28,unit:"bolachas"},
+ types:{F:{n:"Frango assado c/ cenoura",c:"F",comp:["arroz","feijao","frango"]},O:{n:"Omelete de cenoura",c:"O",comp:["arroz","feijao","omelete"]},M:{n:"Macarrão ao molho",c:"M",comp:["macarrao"]}},
+ slots:{"1a":"O","1j":"M","2a":"F","2j":"O","3a":"O","3j":"F","4a":"F","4j":"M","5a":"O","5j":"F","6a":"F","6j":"M","7a":"F","7j":"M"},
+ comps:{frango:["Frango assado c/ cenoura pronto",540],omelete:["Omelete de cenoura pronto",320],macarrao:["Macarrão ao molho pronto",1000]},
+ daily:[
+  {c:'3 fatias de <a href="#r-pao">pão tradicional</a> c/ margarina + 1 ovo',l:'4 <a href="#r-bolacha-a">bolachas amanteigadas</a> + 1 banana'},
+  {c:'3 fatias de pão c/ margarina + 1 banana',l:'4 <a href="#r-bolacha-a">bolachas amanteigadas</a>'},
+  {c:'3 fatias de pão c/ margarina + 1 ovo',l:'4 <a href="#r-bolacha-a">bolachas</a> + <a href="#r-banana-air">banana caramelizada</a>'},
+  {c:'3 fatias de pão c/ margarina',l:'4 <a href="#r-bolacha-a">bolachas amanteigadas</a>'},
+  {c:'3 fatias de pão c/ margarina + 1 ovo',l:'4 <a href="#r-bolacha-a">bolachas</a> + <a href="#r-banana-air">banana caramelizada</a>'},
+  {c:'3 fatias de pão c/ margarina',l:'4 <a href="#r-bolacha-a">bolachas amanteigadas</a>'},
+  {c:'3 fatias de pão c/ margarina + 1 ovo',l:'4 <a href="#r-bolacha-a">bolachas amanteigadas</a>'}
+ ],
+ pesa:[["Frango sem dorso","425 g (1 porção semanal)"],["Ovos","9 un.: 1 na bolacha, 4 no omelete, 4 pros cafés da manhã"],["Cenoura","350 g: 250 g em palitos no frango, 100 g ralada no omelete"],["Macarrão","375 g"],["Molho de tomate","75 g (1/4 do sachê — congela os outros 3/4)"],["Cebola","85 g (3/4 de 1 cebola): 30 g feijão, 30 g molho, 25 g omelete"],["Alho","2–3 dentes: feijão, arroz, frango e molho"],["Páprica + Colorau","16 g (8 g de cada)"],["Óleo / Margarina","180 ml óleo (60 ml pão + 120 ml comida) + 50 g margarina na bolacha"],["Banana","4 un. frescas na semana (congele as outras 4 em rodelas no freezer!)"]],
+ s:['<b>Frango assado c/ cenoura (6 marmitas):</b> tempera os 425 g de frango sem dorso com alho, sal, 5 g de páprica, 3 g de colorau e 15 ml de óleo. Junta 250 g de cenoura em palitos. Airfryer a 200 °C por 25–30 min, virando na metade. Separa um pouquinho desfiado pro macarrão se quiser.',
+  '<b>Omelete de forno/airfryer (4 marmitas — deixar na geladeira):</b> bate 4 ovos com 100 g de cenoura ralada, 25 g de cebola picada, sal e 3 g de páprica. Despeja em forma untada e assa na airfryer a 170 °C por 12–15 min (ou frigideira tampada). Corta em 4 pedaços.',
+  '<b>Macarrão ao molho (4 marmitas):</b> cozinha 375 g de macarrão 2 min a menos que o pacote. Refoga 30 g de cebola e alho em 10 ml de óleo, junta 75 g de molho de tomate, 5 g de colorau e 150 ml da água do cozimento. Ferve 5 min e mistura o macarrão.',
+  '<b>Doce da semana:</b> faz a <a href="#r-bolacha-a">bolacha amanteigada</a> (250 g farinha) e assa na airfryer enquanto o pão cresce.']},
+B:{t:"Frango desfiado & Biscoito de cenoura",r:"Arroz à grega, frango desfiado ao molho, farofa úmida de ovo, macarrão alho e óleo, pão de cenoura e biscoito de cenoura.",
+ bread:{n:"Pão dourado de cenoura (2 pães médios)",id:"pao",calc:m=>m?`2 pães de cenoura de ${Math.round(m/2)} g cada (fatia e congela 1).`:"Divide a massa em 2 partes iguais."},
+ sweet:{n:"Biscoito doce de cenoura na airfryer",id:"bolacha-b",exp:500,div:28,unit:"biscoitos"},
+ types:{F:{n:"Frango desfiado ao molho",c:"F",comp:["arroz","feijao","frango"]},O:{n:"Farofa úmida de ovo",c:"O",comp:["arroz","feijao","farofa"]},M:{n:"Macarrão alho e óleo",c:"M",comp:["macarrao"]}},
+ slots:{"1a":"O","1j":"M","2a":"F","2j":"O","3a":"O","3j":"F","4a":"F","4j":"M","5a":"O","5j":"F","6a":"F","6j":"M","7a":"F","7j":"M"},
+ comps:{frango:["Frango desfiado ao molho pronto",440],farofa:["Farofa úmida de ovo pronta",340],macarrao:["Macarrão alho e óleo pronto",920]},
+ daily:[
+  {c:'3 fatias de <a href="#r-pao">pão de cenoura</a> c/ margarina + 1 ovo',l:'4 <a href="#r-bolacha-b">biscoitos de cenoura</a>'},
+  {c:'3 fatias de pão de cenoura c/ margarina',l:'4 <a href="#r-bolacha-b">biscoitos de cenoura</a> + pão tostado c/ açúcar'},
+  {c:'3 fatias de pão de cenoura c/ margarina + 1 ovo',l:'4 <a href="#r-bolacha-b">biscoitos</a> + banana congelada amassada c/ açúcar'},
+  {c:'3 fatias de pão de cenoura c/ margarina',l:'4 <a href="#r-bolacha-b">biscoitos de cenoura</a>'},
+  {c:'3 fatias de pão de cenoura c/ margarina + 1 ovo',l:'4 <a href="#r-bolacha-b">biscoitos de cenoura</a> + pão tostado c/ açúcar'},
+  {c:'3 fatias de pão de cenoura c/ margarina',l:'4 <a href="#r-bolacha-b">biscoitos de cenoura</a>'},
+  {c:'3 fatias de pão de cenoura c/ margarina + 1 ovo',l:'4 <a href="#r-bolacha-b">biscoitos de cenoura</a>'}
+ ],
+ pesa:[["Frango sem dorso","425 g (1 porção semanal)"],["Ovos","9 un.: 1 no biscoito, 4 na farofa de ovo, 4 pros cafés"],["Cenoura","350 g: 100 g no pão, 100 g no arroz à grega, 100 g na farofa, 50 g no biscoito"],["Macarrão","375 g"],["Molho de tomate","75 g (1 porção congelada) pro frango desfiado"],["Cebola","85 g: 30 g feijão, 35 g frango, 20 g farofa"],["Alho","2–3 dentes: feijão, arroz, frango e macarrão alho e óleo"],["Páprica + Colorau","16 g (8 g de cada)"],["Óleo / Margarina","180 ml óleo + 50 g margarina no biscoito"],["Banana","1,5 banana congelada (creme gelado amassado c/ garfo)"]],
+ s:['<b>Arroz à grega:</b> faz o arroz normal jogando 100 g de cenoura em cubinhos + 3 g de colorau junto na panela.',
+  '<b>Frango desfiado ao molho (6 marmitas):</b> cozinha os 425 g de frango em água com sal por 25 min, desfia e refoga com 35 g de cebola, alho, 5 g de páprica, 5 g de colorau, 75 g de molho de tomate e 100 ml do caldo. Guarda um pouquinho pro macarrão.',
+  '<b>Farofa úmida de ovo (4 marmitas — deixar na geladeira):</b> refoga 20 g de cebola e 100 g de cenoura ralada em 15 ml de óleo, junta 4 ovos mexidos, sal e páprica. Fica úmida e esquenta muito bem no micro-ondas.',
+  '<b>Macarrão alho e óleo (4 marmitas):</b> cozinha 375 g de macarrão. Doura bastante alho em 25 ml de óleo com 3 g de páprica e mistura o macarrão com um fio da água do cozimento.',
+  '<b>Pão & Doce da semana:</b> faz o <a href="#r-pao">pão de cenoura</a> (100 g cenoura cozida na massa) e o <a href="#r-bolacha-b">biscoito de cenoura</a> (250 g farinha) na airfryer.']},
+C:{t:"Frango ensopado & Cookies de banana",r:"Frango ensopado com cenoura, feijão cremoso com ovo, macarrão bolonhesa de frango, 14 pãezinhos e cookies de banana.",
+ bread:{n:"14 pãezinhos individuais (tipo bisnaguinha)",id:"pao",calc:m=>m?`14 pãezinhos de ${Math.round(m/14)} g cada (2 por dia — congela 8).`:"Divide a massa em 14 bolinhas iguais."},
+ sweet:{n:"Cookies macios de banana na airfryer",id:"bolacha-c",exp:520,div:21,unit:"cookies"},
+ types:{F:{n:"Frango ensopado c/ cenoura",c:"F",comp:["arroz","feijao","frango"]},O:{n:"Feijão cremoso c/ ovo",c:"O",comp:["arroz","feijao","ovo"]},M:{n:"Macarrão bolonhesa de frango",c:"M",comp:["macarrao"]}},
+ slots:{"1a":"O","1j":"M","2a":"F","2j":"O","3a":"O","3j":"F","4a":"F","4j":"M","5a":"O","5j":"F","6a":"F","6j":"M","7a":"F","7j":"M"},
+ comps:{frango:["Frango ensopado c/ cenoura pronto",540],ovo:["Ovo mexido temperado pronto",220],macarrao:["Macarrão bolonhesa de frango pronto",1040]},
+ daily:[
+  {c:'1 <a href="#r-pao">pãozinho</a> c/ margarina + 1 ovo',l:'3 <a href="#r-bolacha-c">cookies de banana</a> + 1 pãozinho c/ margarina'},
+  {c:'1 pãozinho c/ margarina',l:'3 <a href="#r-bolacha-c">cookies de banana</a> + 1 pãozinho c/ margarina'},
+  {c:'1 pãozinho c/ margarina + 1 ovo',l:'3 <a href="#r-bolacha-c">cookies de banana</a> + 1 pãozinho c/ margarina'},
+  {c:'1 pãozinho c/ margarina',l:'3 <a href="#r-bolacha-c">cookies de banana</a> + 1 pãozinho c/ margarina'},
+  {c:'1 pãozinho c/ margarina + 1 ovo',l:'3 <a href="#r-bolacha-c">cookies de banana</a> + 1 pãozinho c/ margarina'},
+  {c:'1 pãozinho c/ margarina',l:'3 <a href="#r-bolacha-c">cookies de banana</a> + 1 pãozinho c/ margarina'},
+  {c:'1 pãozinho c/ margarina + 1 ovo',l:'3 <a href="#r-bolacha-c">cookies de banana</a> + 1 pãozinho c/ margarina'}
+ ],
+ pesa:[["Frango sem dorso","425 g: ~300 g pro ensopado + ~125 g picadinho pro macarrão"],["Ovos","9 un.: 1 nos cookies, 4 mexidos pras marmitas, 4 pros cafés"],["Cenoura","350 g: 250 g em rodelas no ensopado, 100 g ralada fina no molho"],["Macarrão","375 g"],["Molho de tomate","75 g (1 porção congelada) pro macarrão bolonhesa"],["Cebola","85 g: 25 g feijão, 30 g ensopado, 30 g bolonhesa"],["Alho","2–3 dentes"],["Páprica + Colorau","16 g (8 g de cada)"],["Banana","2 bananas congeladas (descongeladas e amassadas nos cookies)"]],
+ s:['<b>Frango ensopado (6 marmitas):</b> doura ~300 g de frango em 15 ml de óleo, junta 30 g de cebola, alho, 5 g de colorau, 5 g de páprica, 250 g de cenoura em rodelas, sal e 250 ml de água. Cozinha tampado 25 min até engrossar o caldo.',
+  '<b>Feijão cremoso + Ovo mexido (4 marmitas — deixar na geladeira):</b> amassa um pouco do feijão cozido com uma concha de caldo pra ficar cremoso. Faz 4 ovos mexidos bem temperados com sal e páprica.',
+  '<b>Macarrão bolonhesa de frango (4 marmitas):</b> pica bem miudinho ~125 g de frango cru, refoga com 30 g de cebola, alho, 100 g de cenoura ralada fina, 75 g de molho, 3 g de colorau e 150 ml da água do macarrão. Mistura nos 375 g de macarrão cozido.',
+  '<b>Pão & Doce da semana:</b> modela <a href="#r-pao">14 pãezinhos individuais</a> e faz os <a href="#r-bolacha-c">cookies de banana</a> na airfryer.']},
+D:{t:"Galinhada, Rosca doce & Palitinhos",r:"Galinhada de frango com cenoura, mexidão de arroz e feijão com ovo, macarrão ao molho aveludado de cenoura, rosca doce e palitinhos caramelizados.",
+ bread:{n:"1 pão salgado + 1 rosca doce de margarina e açúcar",id:"pao",calc:m=>m?`Metade salgado (${Math.round(m/2)} g) + metade rosca doce (${Math.round(m/2)} g).`:"Divide a massa ao meio: 1 pão salgado + 1 rosca doce."},
+ sweet:{n:"Palitinhos crocantes caramelizados na airfryer",id:"bolacha-d",exp:450,div:28,unit:"palitinhos"},
+ types:{F:{n:"Galinhada + Feijão",c:"F",comp:["galinhada","feijao"]},O:{n:"Mexidão c/ ovo",c:"O",comp:["mexidao"]},M:{n:"Macarrão molho de cenoura",c:"M",comp:["macarrao"]}},
+ slots:{"1a":"O","1j":"M","2a":"F","2j":"O","3a":"O","3j":"F","4a":"F","4j":"M","5a":"O","5j":"F","6a":"F","6j":"M","7a":"F","7j":"M"},
+ comps:{galinhada:["Galinhada pronta (arroz+frango)",2100],mexidao:["Mexidão pronto (arroz+feijão+ovo)",1500],macarrao:["Macarrão ao molho de cenoura pronto",1020]},
+ daily:[
+  {c:'2 fatias de pão salgado c/ margarina + 1 ovo',l:'1 fatia <a href="#r-pao">rosca doce</a> + 4 <a href="#r-bolacha-d">palitinhos caramelizados</a>'},
+  {c:'2 fatias de pão salgado c/ margarina',l:'1 fatia rosca doce + 4 <a href="#r-bolacha-d">palitinhos</a>'},
+  {c:'2 fatias de pão salgado c/ margarina + 1 ovo',l:'1 fatia rosca doce + 4 <a href="#r-bolacha-d">palitinhos</a>'},
+  {c:'2 fatias de pão salgado c/ margarina',l:'1 fatia rosca doce + 4 <a href="#r-bolacha-d">palitinhos</a>'},
+  {c:'2 fatias de pão salgado c/ margarina + 1 ovo',l:'1 fatia rosca doce + 4 <a href="#r-bolacha-d">palitinhos</a>'},
+  {c:'2 fatias de pão salgado c/ margarina',l:'1 fatia rosca doce + 4 <a href="#r-bolacha-d">palitinhos</a>'},
+  {c:'<a href="#r-panqueca">Panqueca doce de banana</a> (última banana!)',l:'1 fatia rosca doce + 4 <a href="#r-bolacha-d">palitinhos</a>'}
+ ],
+ pesa:[["Frango sem dorso","425 g em cubos (pra galinhada)"],["Ovos","9 un.: 1 nos palitinhos, 4 no mexidão, 3 nos cafés + 1 na panqueca"],["Cenoura","350 g: 150 g na galinhada, 150 g no molho do macarrão, 50 g no mexidão"],["Macarrão","375 g"],["Molho de tomate","75 g (última porção) + 150 g cenoura bem cozida pro molho aveludado"],["Cebola","85 g: 25 g feijão, 30 g galinhada, 30 g molho"],["Alho","2–3 dentes"],["Páprica + Colorau","16 g (8 g de cada)"],["Banana","1 banana congelada (pra panqueca doce no 7º dia)"]],
+ s:['<b>Galinhada (6 marmitas):</b> doura 425 g de frango em cubos com 30 g de cebola, alho, 5 g de colorau, 5 g de páprica e 150 g de cenoura em cubinhos. Mistura ~700 g do arroz cru (ou 60% do arroz cozido) e termina com sal e água. Serve com feijão à parte.',
+  '<b>Mexidão (4 marmitas — deixar na geladeira):</b> junta o restante do arroz cozido (~40%) com 40% do feijão pronto, 50 g de cenoura ralada e 4 ovos mexidos temperados com páprica. Mistura tudo na panela quente por 2 min.',
+  '<b>Macarrão ao molho aveludado de cenoura (4 marmitas):</b> cozinha 150 g de cenoura em rodelas finas até desmanchar. Amassa bem com garfo junto com 75 g de molho de tomate, 30 g de cebola refogada, alho, colorau e 150 ml da água do macarrão. Mistura nos 375 g de macarrão.',
+  '<b>Pão & Doce da semana:</b> divide a massa em 1 pão salgado + 1 <a href="#r-pao">rosca doce</a> e faz os <a href="#r-bolacha-d">palitinhos caramelizados</a> na airfryer.']}
 };
-const COMMON={arroz:["Arroz pronto",3150],feijao:["Feijão pronto",1900]};
+const COMMON={arroz:["Arroz pronto",3000],feijao:["Feijão pronto",1200]};
 const recs=[
-{id:"pao",n:"Pão da semana",r:"Dia de cozinhar, toda semana. 1 pão de forma (16 fatias) e 9 pãezinhos docinhos.",h:"Pesa",i:["1.000 g de farinha de trigo e mais 50 g pra sovar","20 g de fermento biológico seco","600 ml de água morna (uns 38 °C)","60 ml de óleo (55 g)","24 g de açúcar","10 g de sal","Pra pincelar: 12 g de açúcar com 30 ml de água","5 ml de óleo pra untar a forma e a assadeira"],s:["Mistura a água morna, os 24 g de açúcar e o fermento. Espera 10 min: se espumar, o fermento está bom.","Junta o óleo e o sal e vai pondo a farinha aos poucos, misturando com a mão.","Sova 10 a 12 min, até a massa ficar lisa e parar de grudar. Usa os 50 g de farinha extra só se grudar.","Cobre com um pano e deixa crescer 1 hora, até dobrar.","Pesa a massa toda e divide em 2 (a conta está na página Semana). Uma metade: enrola como rocambole e põe na forma untada. A outra: 9 bolinhas do mesmo peso, numa assadeira untada, uma encostada na outra.","Deixa crescer 40 min.","Forno a 180 °C já quente: as bolinhas saem com 25 a 30 min, o pão de forma com 35 a 40 min.","Pincela as bolinhas com a água com açúcar assim que saírem. Espera esfriar, fatia o pão em 16 e congela tudo menos 6 fatias e 4 bolinhas."],tip:"Água quente demais mata o fermento. Do freezer, o pão vai direto pra frigideira ou airfryer e fica igual a pão torrado."},
-{id:"feijao",n:"Feijão da semana",r:"Dia de cozinhar, toda semana.",h:"Pesa",i:["750 g de feijão preto","2 L de água pro molho (essa água vai fora)","2,2 L de água pra cozinhar","35 g de cebola picada","8 g de alho (2 dentes)","15 ml de óleo (14 g)","10 g de sal"],s:["Na véspera, deixa o feijão de molho nos 2 L de água, de 8 a 12 horas. Joga essa água fora.","Panela de pressão com o feijão e os 2,2 L de água. Depois que pegar pressão, 30 a 35 min. Espera a pressão sair sozinha.","Doura o alho e a cebola no óleo, junta o feijão e o sal e ferve 10 min sem tampa.","Pesa o feijão pronto e põe o peso na página Semana: ela diz quanto vai em cada marmita."],tip:"No dia da primeira compra, põe de molho assim que chegar: 4 horas já ajudam."},
-{id:"arroz",n:"Arroz da semana",r:"Dia de cozinhar, toda semana.",h:"Pesa",i:["1.170 g de arroz parboilizado","3,1 L de água quente","30 ml de óleo (28 g)","8 g de alho (2 dentes)","15 g de sal"],s:["Doura o alho no óleo, junta o arroz e mexe 1 min.","Põe a água e o sal.","Fogo baixo, tampado, uns 25 min, até secar.","Pesa o arroz pronto e põe o peso na página Semana."],tip:"Se a panela não couber, faz em 2 vezes, com metade de cada coisa: 585 g de arroz, 1,55 L de água, 15 ml de óleo, 4 g de alho e 7,5 g de sal."},
-{id:"ovo",n:"Ovo do dia",r:"Todo dia, 2 ovos: 1 no café, 1 na marmita de ovo (no 7º dia, no lanche).",h:"Jeitos",i:["Frito: 5 ml de óleo (1 colher de chá), fogo médio, 2 a 3 min.","Mexido: bate com 1 g de sal e mexe em fogo baixo com 5 ml de óleo até firmar.","Cozido na panela: água fervendo, 9 a 10 min, depois água fria.","Cozido na airfryer: 150 °C por 13 a 15 min, sem água, depois água fria."],s:["Nos dias de ovo cozido, cozinha os 2 do dia juntos de manhã e leva 1 pra marmita."]},
-{id:"esquentar",n:"Esquentar a marmita",r:"Todo dia, 2 vezes.",h:"Jeitos",i:["Micro-ondas: 3 a 4 min. Se ainda estiver congelada, 6 a 7 min, mexendo na metade.","Sem micro-ondas: panela tampada com 30 ml de água, fogo baixo, 8 a 10 min, mexendo."],s:["Tem que sair fumaça do meio da comida.","Na marmita de ovo, frita o ovo enquanto esquenta."]},
-{id:"alho",n:"Pão de alho",r:"Lanche do 2º dia.",h:"Pesa",i:["2 fatias do pão de forma","4 g de alho (1 dente) amassado","5 ml de óleo","1 g de sal"],s:["Mistura o alho, o óleo e o sal.","Passa nas fatias.","Airfryer a 180 °C por 4 min, ou frigideira em fogo baixo dos dois lados."]},
-{id:"frigideira",n:"Pão de frigideira",r:"Lanche do 5º dia e café do primeiro dia do plano. 3 discos, sem forno.",h:"Pesa",i:["100 g de farinha de trigo","1,5 g de fermento biológico","1 g de sal","5 ml de óleo","60 ml de água morna"],s:["Mistura tudo e sova 2 min.","Cobre e espera 30 min.","Divide em 3 de uns 55 g e abre bem fino com as mãos.","Frigideira sem óleo, fogo baixo, tampada: 2 a 3 min de cada lado, até dourar e estufar."]},
-{id:"ovopao",n:"Pão com ovo mexido",r:"Lanche do 7º dia.",h:"Pesa",i:["2 fatias do pão de forma","1 ovo","1 g de sal","5 ml de óleo"],s:["Torra as fatias na frigideira ou na airfryer.","Mexe o ovo com o sal no óleo, fogo baixo.","Põe entre as fatias."]}
+{id:"pao",n:"Pão da semana (4 variações)",r:"Todo domingo: 750 g de farinha + 7,5 g (3/4 sachê) de fermento.",h:"Base",i:["750 g de farinha de trigo (reserve 30 g pra sovar)","7,5 g de fermento biológico seco (3/4 do sachê)","420 ml de água morna (uns 38 °C)","60 ml de óleo (4 colheres de sopa)","30 g de açúcar (2 colheres de sopa)","10 g de sal (1 colher de sopa rasa)"],s:["Mistura metade da água morna, o açúcar e o fermento. Espera 5–10 min até espumar.","Junta o óleo, o sal, a farinha e o resto da água aos poucos até desgrudar da mão. Sova 8–10 min e deixa crescer 1 hora.","<b>Semana A (Tradicional):</b> divide em 2 pães, cresce 30 min e assa a 180 °C por 35–40 min.","<b>Semana B (Cenoura):</b> cozinha 100 g de cenoura até desmanchar, amassa e mistura na massa (use um pouco menos de água).","<b>Semana C (14 pãezinhos):</b> divide em 14 bolinhas iguais, cresce 30 min e assa a 180 °C por 20–25 min.","<b>Semana D (Salgado + Rosca doce):</b> metade vira 1 pão salgado. A outra metade abre em retângulo, passa 1 colher de sopa de margarina + 3 colheres de açúcar, enrola como rocambole e assa 30–35 min."],tip:"Fatie o pão frio e congele metade (ou 8 pãezinhos). Pra comer, vai direto do freezer pra airfryer por 2 min a 180 °C — fica igual pão fresquinho!"},
+{id:"bolacha-a",n:"Bolacha amanteigada clássica (Sem. A)",r:"Rende ~28 bolachinhas (4 por dia). Airfryer.",h:"Pesa",i:["250 g de farinha de trigo (~2 xícaras)","100 g de açúcar (~1/2 xícara)","50 g de margarina (3 colheres de sopa cheias)","1 ovo","1 pitada de sal"],s:["Mistura a margarina, o açúcar, o ovo e o sal. Vai juntando a farinha até virar massinha de modelar (se ficar seca, pinga 1 colher de água).","Faz ~28 bolinhas iguais, achata com um garfo e coloca no cesto da airfryer com espaço entre elas.","Assa a 160 °C por 10 a 12 min até dourar as bordas. Deixa esfriar pra ficarem bem crocantes."],tip:"Guarda num pote bem fechado — dura a semana inteira crocante."},
+{id:"bolacha-b",n:"Biscoito doce de cenoura (Sem. B)",r:"Rende ~28 biscoitos (4 por dia). Airfryer.",h:"Pesa",i:["250 g de farinha de trigo","100 g de açúcar + 2 colheres pra passar","50 g de margarina","50 g de cenoura crua bem raladinha (ralo fino)","1 ovo e 1 pitada de sal"],s:["Mistura tudo até dar ponto de modelar.","Faz ~28 bolinhas, achata levemente e passa um lado no açúcar cristal.","Assa na airfryer a 160 °C por 12 a 14 min (com o açúcar pra cima)."],tip:"Fica macio por dentro e com casquinha açucarada por fora."},
+{id:"bolacha-c",n:"Cookies macios de banana (Sem. C)",r:"Rende ~21 cookies (3 por dia). Usa 2 bananas congeladas.",h:"Pesa",i:["2 bananas congeladas (descongeladas e bem amassadas)","250 g de farinha de trigo","70 g de açúcar (~1/3 xícara)","40 g de margarina derretida","1 ovo e 1 pitada de sal"],s:["Mistura a banana amassada, o ovo, a margarina, o açúcar e o sal.","Junta a farinha até formar uma massa úmida de cookie (não precisa sovar).","Com uma colher, pinga ~21 porções no cesto da airfryer (forrado ou untado) e achata de leve.","Assa a 160 °C por 12 a 15 min até firmar e dourar as bordas."],tip:"Fica com sabor e textura de bolinho/banana bread."},
+{id:"bolacha-d",n:"Palitinhos crocantes caramelizados (Sem. D)",r:"Rende ~28 palitinhos (4 por dia). Airfryer.",h:"Pesa",i:["250 g de farinha de trigo","50 g de margarina + 1 colher pra pincelar","60 g de açúcar + 2 colheres pra polvilhar","1 ovo e 1 pitada de sal"],s:["Faz a massa com a farinha, 50 g de margarina, 60 g de açúcar, ovo e sal.","Abre a massa fina na bancada, passa um tiquinho de margarina, polvilha açúcar, dobra ao meio e corta em ~28 tirinhas.","Assa na airfryer a 170 °C por 8 a 10 min até dourar e caramelizar."],tip:"Cuidado nos últimos 2 minutos pro açúcar caramelizar sem queimar."},
+{id:"banana-air",n:"Banana caramelizada na airfryer",r:"Sobremesa rápida (Semana A).",h:"Pesa",i:["1 banana cortada ao meio no sentido do comprimento","1 colher de chá de margarina","1 colher de chá de açúcar"],s:["Passa a margarina na parte cortada da banana e polvilha açúcar por cima.","Airfryer a 180 °C por 8 a 10 min até borbulhar e dourar."]},
+{id:"panqueca",n:"Panqueca doce de banana",r:"Café especial do 7º dia (Semana D).",h:"Pesa",i:["1 banana congelada (descongelada e amassada)","1 ovo","3 colheres (sopa) de farinha de trigo","1 colher (sopa) de açúcar","1 colher (chá) de margarina pra frigideira"],s:["Mistura tudo com um garfo (se ficar grosso demais, pinga 1 colher de água).","Frigideira untada em fogo baixo, 2 min de cada lado até dourar."]},
+{id:"feijao",n:"Feijão da semana",r:"Todo domingo: 450 g cru → ~1.200 g pronto.",h:"Pesa",i:["450 g de feijão carioca ou preto","1,5 L de água pro molho (essa água vai fora)","1,5 L de água pra cozinhar","25–30 g de cebola picada + 1 dente de alho","15 ml de óleo e 8 g de sal"],s:["No sábado à noite, deixa os 450 g de feijão de molho por 8–12 horas. Joga a água fora.","Panela de pressão com 1,5 L de água: 25–30 min após pegar pressão. Deixa sair sozinha.","Doura alho e cebola no óleo, junta o feijão e o sal e ferve 10 min sem tampa.","Pesa o feijão pronto na página Semana pra dividir certinho nas marmitas."]},
+{id:"arroz",n:"Arroz da semana",r:"Todo domingo: 1.150 g cru → ~3.000 g pronto.",h:"Pesa",i:["1.150 g de arroz branco tipo 1","2,5 L de água quente","25 ml de óleo","1 dente de alho amassado","14 g de sal"],s:["Doura o alho no óleo, junta o arroz e refoga 1 min.","Põe a água quente e o sal. Fogo baixo, tampado, uns 20 min até secar.","Pesa o arroz pronto na página Semana pra dividir nas marmitas."],tip:"Se a panela for pequena, faz em 2 vezes com metade de cada ingrediente."},
+{id:"esquentar",n:"Esquentar a marmita",r:"Todo dia, almoço e janta.",h:"Jeitos",i:["Micro-ondas (geladeira): 3 a 4 min.","Micro-ondas (ainda congelada): 6 a 7 min, mexendo na metade.","Airfryer (pão congelado): 2 min a 180 °C."],s:["Passa as 2 marmitas do dia seguinte do freezer pra geladeira toda noite.","As 6 marmitas de Seg a Qua (com ovo) ficam direto na geladeira e nunca vão pro freezer."]}
 ];
 /* guardado: start, dia, lim, trips[i] = {d, done, q, p, c}, pesos[semana] = {comp: g} */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF=()=>({start:iso(TODAY),dia:0,lim:192,trips:[],pesos:{}});
+const DEF=()=>({start:iso(TODAY),dia:0,lim:240,trips:[],pesos:{}});
 let st=Object.assign(DEF(),LS.get(KEY,{}));
-const clean=()=>{if(!isDate(st.start))st.start=iso(TODAY);if(st.dia!=="auto"&&!(+st.dia>=0&&+st.dia<=6))st.dia=0;if(!Array.isArray(st.trips))st.trips=[];if(!(toNum(st.lim)>0))st.lim=192;if(!st.pesos||typeof st.pesos!=="object")st.pesos={};delete st.int};
+const clean=()=>{if(!isDate(st.start))st.start=iso(TODAY);if(st.dia!=="auto"&&!(+st.dia>=0&&+st.dia<=6))st.dia=0;if(!Array.isArray(st.trips))st.trips=[];if(!(toNum(st.lim)>0))st.lim=240;if(!st.pesos||typeof st.pesos!=="object")st.pesos={};delete st.int};
 clean();
 const save=()=>{st.upd=Date.now();LS.set(KEY,st);ghQueue()};
 const tr=i=>st.trips[i]||(st.trips[i]={});
@@ -510,22 +555,22 @@ function compute(){
   if(cur==null||cur>=trips.length)cur=nextIdx();
 }
 const nextIdx=()=>{const n=trips.findIndex(t=>!t.done);return n<0?trips.length-1:n};
-const typeOf=(v,slot)=>OVO.has(slot)?O_TYPE:WEEKS[v].types[WEEKS[v].slots[slot]];
+const typeOf=(v,slot)=>WEEKS[v].types[WEEKS[v].slots[slot]];
 const badge=ty=>`<span class="mk mk-${ty.c}">${ty.n}</span>`;
 /* página Hoje */
 function renderToday(){
   let t=TODAY,pre="";
   if(TODAY<S0){t=S0;const dd=Math.round((S0-TODAY)/DAY);pre=`O plano começa daqui a ${dd} ${pl(dd,"dia","dias")}. Esse vai ser o primeiro dia:`}
   else if(TODAY>=END){t=END-DAY;pre="O plano chegou ao fim. Muda a data da primeira compra em Ajustes pra planejar de novo."}
-  const p=pos(t),v=letter(p.w),first=t===S0,cookDay=p.ix===0,dn=daily[p.ix];
+  const p=pos(t),v=letter(p.w),first=t===S0,cookDay=p.ix===0,dn=WEEKS[v].daily[p.ix];
   $("dtitle").textContent=TODAY<S0?longd(t):TODAY>=END?"Fim do plano":`Hoje, ${longd(t)}`;
   const shortTxt=p.w===0&&N0<7?` Primeira semana curta, de ${N0} ${pl(N0,"dia","dias")}.`:"";
   $("dsub").innerHTML=pre?pre:cookDay?`Dia de cozinhar a semana ${v}: ${WEEKS[v].t.toLowerCase()}.${shortTxt} <a href="#semana">Ver pesos e passo a passo</a>`:`${p.ix+1}º dia da semana ${v} (${WEEKS[v].t.toLowerCase()}).${shortTxt}`;
-  const cafe=first?`<a href="#r-frigideira">Pão de frigideira</a> e 1 ovo frito (ainda não tem pãozinho da semana passada)`:dn.c;
+  const cafe=first?`1 banana + 1 ovo mexido (hoje você assa o primeiro <a href="#r-pao">pão da semana</a>!)`:dn.c;
   const meal=slot=>{const ty=typeOf(v,slot);return `${badge(ty)}${ty.extra?`<br>${ty.extra}`:""}${cookDay&&slot==="1a"?"<br>Come logo depois de montar as marmitas.":""}`};
-  $("dmeals").innerHTML=[["Café",cafe],["Almoço",meal(`${p.ix+1}a`)],["Lanche",dn.l],["Janta",meal(`${p.ix+1}j`)]].map(([n,x])=>`<div class="meal"><small>${n}</small><div>${x}</div></div>`).join("");
+  $("dmeals").innerHTML=[["Café",cafe],["Almoço",meal(`${p.ix+1}a`)],["Lanche / Doce",dn.l],["Janta",meal(`${p.ix+1}j`)]].map(([n,x])=>`<div class="meal"><small>${n}</small><div>${x}</div></div>`).join("");
   const nx=pos(t+DAY);let ev="";
-  if(nx.ix===0)ev="Põe 750 g de feijão de molho em 2 L de água e passa 2 pedaços de frango do freezer pra geladeira: amanhã é dia de cozinhar.";
+  if(nx.ix===0)ev="Põe 450 g de feijão de molho em 1,5 L de água e passa 1 porção de frango (~425 g) do freezer pra geladeira: amanhã é dia de cozinhar.";
   else if(nx.ix>=3&&!(p.w===0&&N0<7)){const a=typeOf(v,`${nx.ix+1}a`),j=typeOf(v,`${nx.ix+1}j`);ev=`Passa as 2 marmitas de amanhã (${a.n.toLowerCase()} e ${j.n.toLowerCase()}) do freezer pra geladeira.`}
   $("dnight").innerHTML=`<b>À noite</b>${ev||"Nada pra fazer: as marmitas de amanhã já estão na geladeira."}`;
 }
@@ -609,25 +654,25 @@ function renderWeek(){
   renderWeekTabs();
   const v=wSel,W=WEEKS[v],cs=compsOf(v),pv=st.pesos[v]||{};
   const dayName=i=>WD[(cookW+i)%7];
-  const massa=toNum(pv.massa);
-  const pesa=[["Feijão preto","750 g (receita do feijão)"],["Arroz parboilizado","1.170 g (receita do arroz)"],["Pão","1.000 g de farinha e o resto da receita do pão"],...W.pesa];
+  const massa=toNum(pv.massa),doce=toNum(pv.doce);
+  const pesa=[["Feijão","450 g (receita do feijão)"],["Arroz branco","1.150 g (receita do arroz)"],["Pão da semana",`750 g farinha + 7,5 g fermento (${W.bread.n})`],["Doce / bolacha",`250 g farinha (${W.sweet.n})`],...W.pesa];
   const montRows=SLOTS.map((s,idx)=>{const ty=typeOf(v,s),d=+s[0]-1,meal=s[1]==="a"?"almoço":"janta";
     const parts=ty.comp.map(k=>{const c=cs.find(x=>x.k===k),pm=perMarm(v,k);return `${c.n.replace(/ pronto.*| pronta.*/,"").toLowerCase()} <span class="w">${pm.real?"":"~"}${Math.round(pm.g)} g</span>`}).join(" + ");
     const where=s==="1a"?"Come na hora":idx<6?"Geladeira":"Freezer";
     return `<tr><td data-l="Nº">${idx+1}</td><td data-l="Quando">${dayName(d)}, ${meal}</td><td data-l="Marmita"><div>${badge(ty)}</div></td><td data-l="O que pôr"><div>${parts}${ty.extra?`; ${ty.extra}`:""}</div></td><td data-l="Onde" class="where">${where}</td></tr>`}).join("");
-  const calc=cs.map(c=>{const val=pv[c.k]??"";const pm=perMarm(v,c.k);const sopaTxt=c.k==="feijao"&&W.sopa?` Separa ${Math.round(pm.tot*W.sopa)} g pra sopa; o resto`:"";return `<label for="w-${c.k}">${c.n} (g)<input type="text" inputmode="decimal" id="w-${c.k}" data-w="${c.k}" value="${String(val).replace(".",",")}" placeholder="uns ${c.exp}"><output id="o-${c.k}">${pm.real?"":"Com o peso previsto: "}${sopaTxt?sopaTxt+" ":""}÷ ${c.div} = ${Math.round(pm.g)} g por marmita</output></label>`}).join("")+
-    `<label for="w-massa">Massa do pão crescida (g)<input type="text" inputmode="decimal" id="w-massa" data-w="massa" value="${String(pv.massa??"").replace(".",",")}" placeholder="uns 1700"><output id="o-massa">${massa?`Forma: ${Math.round(massa/2)} g. Bolinhas: 9 de ${Math.round(massa/2/9)} g.`:"Forma: metade. Bolinhas: 9 de 1/18 da massa cada."}</output></label>`;
+  const calc=cs.map(c=>{const val=pv[c.k]??"";const pm=perMarm(v,c.k);return `<label for="w-${c.k}">${c.n} (g)<input type="text" inputmode="decimal" id="w-${c.k}" data-w="${c.k}" value="${String(val).replace(".",",")}" placeholder="uns ${c.exp}"><output id="o-${c.k}">${pm.real?"":"Com o peso previsto: "}÷ ${c.div} = ${Math.round(pm.g)} g por marmita</output></label>`}).join("")+
+    `<label for="w-massa">Massa do pão crescida (g)<input type="text" inputmode="decimal" id="w-massa" data-w="massa" value="${String(pv.massa??"").replace(".",",")}" placeholder="uns 1280"><output id="o-massa">${W.bread.calc(massa)}</output></label>`+
+    `<label for="w-doce">Massa de ${W.sweet.unit} (g)<input type="text" inputmode="decimal" id="w-doce" data-w="doce" value="${String(pv.doce??"").replace(".",",")}" placeholder="uns ${W.sweet.exp}"><output id="o-doce">${doce?`÷ ${W.sweet.div} = ${Math.round(doce/W.sweet.div)} g cada (${W.sweet.div} ${W.sweet.unit}).`:`Com o peso previsto: ÷ ${W.sweet.div} = ~${Math.round(W.sweet.exp/W.sweet.div)} g cada.`}</output></label>`;
   $("wbody").innerHTML=`
   <h3 style="margin-top:22px">Semana ${v}: ${W.t}</h3><p class="lead" style="margin-bottom:0">${W.r}</p>
   <div class="two">
     <div><h4>1. Pesa tudo antes de começar</h4><div class="scroll"><table><thead><tr><th>O quê</th><th>Quanto</th></tr></thead><tbody>${pesa.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join("")}</tbody></table></div>
-    <p class="small">Na noite anterior: 750 g de feijão de molho em 2 L de água e 2 pedaços de frango do freezer pra geladeira.</p></div>
-    <div><h4>2. Cozinha, nesta ordem (umas 3 horas)</h4><ol class="steps">
-      <li>Faz a massa do <a href="#r-pao">pão da semana</a> e deixa crescer 1 hora.</li>
-      <li>Põe o <a href="#r-feijao">feijão</a> na pressão.</li>
+    <p class="small">Na noite anterior: 450 g de feijão de molho em 1,5 L de água e 1 porção de frango (~425 g) do freezer pra geladeira.</p></div>
+    <div><h4>2. Cozinha, nesta ordem (umas 2h30)</h4><ol class="steps">
+      <li>Faz a massa do <a href="#r-${W.bread.id}">${W.bread.n.toLowerCase()}</a> (750 g farinha) e deixa crescer 1 hora.</li>
+      <li>Põe o <a href="#r-feijao">feijão</a> (450 g) na pressão e o <a href="#r-arroz">arroz</a> (1.150 g) no fogo.</li>
       ${W.s.map(x=>`<li>${x}</li>`).join("")}
-      <li>Faz o <a href="#r-arroz">arroz</a>.</li>
-      <li>Pesa a massa do pão, divide e modela. Deixa crescer 40 min e assa no forno.</li>
+      <li>Modela o pão, cresce 30 min e assa no forno enquanto monta as 14 marmitas.</li>
       <li>Pesa cada coisa pronta e anota abaixo: a página calcula quanto vai em cada marmita.</li>
     </ol></div>
   </div>
@@ -637,24 +682,25 @@ function renderWeek(){
   <h4>4. Monta as 14 marmitas</h4>
   <p class="small">O "~" quer dizer peso previsto. Quando você digita o peso de verdade lá em cima, a conta fica exata. Escreve o número e o dia na tampa.</p>
   <div class="scroll"><table class="stack mt"><thead><tr><th>Nº</th><th>Quando</th><th>Marmita</th><th>O que pôr</th><th>Onde</th></tr></thead><tbody id="mont">${montRows}</tbody></table></div>
-  <h4>5. Café, lanche e o que fazer à noite (igual toda semana)</h4>
-  <div class="scroll"><table class="stack"><thead><tr><th>Dia</th><th>Café</th><th>Lanche</th><th>À noite</th></tr></thead><tbody>${daily.map((dd,i)=>{let n="";if(i===6)n="750 g de feijão de molho e 2 pedaços de frango pra geladeira.";else if(i>=2){const a=typeOf(v,`${i+2}a`),j=typeOf(v,`${i+2}j`);n=`Passa a nº ${SLOTS.indexOf(`${i+2}a`)+1} (${a.n.toLowerCase()}) e a nº ${SLOTS.indexOf(`${i+2}j`)+1} (${j.n.toLowerCase()}) pra geladeira.`}return `<tr class="${i?"":"cook"}"><td data-l="Dia"><b>${dayName(i)}</b>${i?"":'<br><span class="small">dia de cozinhar</span>'}</td><td data-l="Café">${dd.c}</td><td data-l="Lanche">${dd.l}</td><td data-l="À noite">${n||"—"}</td></tr>`}).join("")}</tbody></table></div>
-  <p class="small">${shortN?`Sua primeira semana é curta: ${shortN} ${pl(shortN,"dia","dias")}, porque a primeira compra não cai no dia de cozinhar. No dia da compra, faz só as ${shortN*2} primeiras marmitas, com ${shortN} sétimos de cada peso.`:"A primeira compra cai no dia de cozinhar, então a primeira semana já é completa."} Dá umas 2.260 kcal e 77 g de proteína por dia.</p>
-  <h4>Regras pra marmita durar</h4>
+  <h4>5. Café, lanche/doce e o que fazer à noite (Semana ${v})</h4>
+  <div class="scroll"><table class="stack"><thead><tr><th>Dia</th><th>Café</th><th>Lanche / Doce</th><th>À noite</th></tr></thead><tbody>${W.daily.map((dd,i)=>{let n="";if(i===6)n="450 g de feijão de molho e 1 porção de frango (~425 g) pra geladeira.";else if(i>=2){const a=typeOf(v,`${i+2}a`),j=typeOf(v,`${i+2}j`);n=`Passa a nº ${SLOTS.indexOf(`${i+2}a`)+1} (${a.n.toLowerCase()}) e a nº ${SLOTS.indexOf(`${i+2}j`)+1} (${j.n.toLowerCase()}) pra geladeira.`}return `<tr class="${i?"":"cook"}"><td data-l="Dia"><b>${dayName(i)}</b>${i?"":'<br><span class="small">dia de cozinhar</span>'}</td><td data-l="Café">${dd.c}</td><td data-l="Lanche">${dd.l}</td><td data-l="À noite">${n||"—"}</td></tr>`}).join("")}</tbody></table></div>
+  <p class="small">${shortN?`Sua primeira semana é curta: ${shortN} ${pl(shortN,"dia","dias")}, porque a primeira compra não cai no dia de cozinhar. No dia da compra, faz só as ${shortN*2} primeiras marmitas, com ${shortN} sétimos de cada peso.`:"A primeira compra cai no dia de cozinhar, então a primeira semana já é completa."} Média estimada: ~2.245 kcal e ~64 g de proteína por dia.</p>
+  <h4>Regras pra marmita e ingredientes durarem o mês</h4>
   <ul class="rules">
-    <li><b>Geladeira primeiro, freezer depois.</b> As nº 1 a 6 são dos 3 primeiros dias; as nº 7 a 14 vão pro freezer.</li>
+    <li><b>Geladeira primeiro, freezer depois.</b> As nº 1 a 6 (Seg a Qua, incluindo as de ovo) ficam na geladeira; as nº 7 a 14 (Qui a Dom) vão pro freezer.</li>
     <li><b>Toda noite, passa as 2 do dia seguinte do freezer pra geladeira.</b> Nunca descongela na pia.</li>
-    <li><b>Esfria antes de fechar, mas não deixa mais de 2 horas fora.</b></li>
-    <li><b>Geladeira: até 3 dias. Freezer: até 30 dias.</b> Descongelou, não volta pro freezer.</li>
-    <li><b>As de batata e purê ficam sempre entre as primeiras:</b> batata congelada fica aguada.</li>
-    <li><b>No dia da compra, congela o frango de 2 em 2 pedaços.</b> Cada saquinho é um dia de cozinhar.</li>
-    <li><b>Forno só pros pães,</b> uma vez por semana. Frango assado e batata vão na airfryer.</li>
+    <li><b>Bananas no 1º domingo:</b> deixa 4 frescas pra Semana A e <b>congela as outras 4 descascadas em rodelas</b> pra usar nas Semanas B, C e D.</li>
+    <li><b>Molho de tomate:</b> divide o sachê de 300 g em 4 porções de 75 g e congela 3 pra não mofar.</li>
+    <li><b>Frango no dia da compra:</b> separa em 4 saquinhos de ~425 g e congela. Cada saquinho é 1 domingo.</li>
+    <li><b>Fermento biológico:</b> usa 3/4 do sachê (7,5 g) nos 3 primeiros domingos, fecha bem o restinho na geladeira e junta os 3 no 4º domingo.</li>
+    <li><b>Pão congelado:</b> fatia frio e congela metade (ou 8 pãezinhos). Vai direto do freezer pra airfryer por 2 min a 180 °C.</li>
   </ul>`;
 }
 function updateCalc(){
   const v=wSel,cs=compsOf(v),W=WEEKS[v],pv=st.pesos[v]||{};
-  cs.forEach(c=>{const pm=perMarm(v,c.k),o=$("o-"+c.k);if(!o)return;const sopaTxt=c.k==="feijao"&&W.sopa?` Separa ${Math.round(pm.tot*W.sopa)} g pra sopa; o resto`:"";o.textContent=`${pm.real?"":"Com o peso previsto: "}${sopaTxt?sopaTxt+" ":""}÷ ${c.div} = ${Math.round(pm.g)} g por marmita`});
-  const m=toNum(pv.massa);$("o-massa").textContent=m?`Forma: ${Math.round(m/2)} g. Bolinhas: 9 de ${Math.round(m/2/9)} g.`:"Forma: metade. Bolinhas: 9 de 1/18 da massa cada.";
+  cs.forEach(c=>{const pm=perMarm(v,c.k),o=$("o-"+c.k);if(!o)return;o.textContent=`${pm.real?"":"Com o peso previsto: "}÷ ${c.div} = ${Math.round(pm.g)} g por marmita`});
+  const m=toNum(pv.massa);$("o-massa").textContent=W.bread.calc(m);
+  const dc=toNum(pv.doce);$("o-doce").textContent=dc?`÷ ${W.sweet.div} = ${Math.round(dc/W.sweet.div)} g cada (${W.sweet.div} ${W.sweet.unit}).`:`Com o peso previsto: ÷ ${W.sweet.div} = ~${Math.round(W.sweet.exp/W.sweet.div)} g cada.`;
   const dayName=i=>WD[(cookW+i)%7];
   $("mont").innerHTML=SLOTS.map((s,idx)=>{const ty=typeOf(v,s),d=+s[0]-1,meal=s[1]==="a"?"almoço":"janta";const parts=ty.comp.map(k=>{const c=cs.find(x=>x.k===k),pm=perMarm(v,k);return `${c.n.replace(/ pronto.*| pronta.*/,"").toLowerCase()} <span class="w">${pm.real?"":"~"}${Math.round(pm.g)} g</span>`}).join(" + ");const where=s==="1a"?"Come na hora":idx<6?"Geladeira":"Freezer";return `<tr><td data-l="Nº">${idx+1}</td><td data-l="Quando">${dayName(d)}, ${meal}</td><td data-l="Marmita"><div>${badge(ty)}</div></td><td data-l="O que pôr"><div>${parts}${ty.extra?`; ${ty.extra}`:""}</div></td><td data-l="Onde" class="where">${where}</td></tr>`}).join("");
 }
