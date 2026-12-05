@@ -169,7 +169,7 @@ tr.none{color:var(--muted)}
 .rec ul,.rec ol{margin:0;padding-left:20px}
 .rec li{margin:2px 0}
 .tip{margin:10px 0 0;font-size:15px;padding:8px 10px;background:var(--soft);border-radius:6px}
-.cfg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:820px}
+.cfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:820px}
 .cfg label{display:grid;gap:4px;font-weight:700;font-size:15px;align-content:start}
 .cfg .small{font-weight:400}
 .box{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);max-width:820px}
@@ -281,11 +281,12 @@ table{font-size:14px}th,td{padding:7px 4px}
   <section class="page" id="ajustes" hidden>
     <div class="wrap pg">
       <h2>Ajustes</h2>
-      <p class="lead">Mudou alguma coisa aqui, o plano inteiro se refaz até o fim de 2028. O que você já marcou e anotou nas compras continua guardado. É sempre uma compra por mês.</p>
+      <p class="lead">Mudou alguma coisa aqui, o plano inteiro se refaz até o fim de 2028. O que você já marcou e anotou nas compras continua guardado.</p>
       <div class="cfg">
-        <label for="inicio">Dia da primeira compra<input type="date" id="inicio"><span class="small">O plano começa nesse dia. As próximas compras ficam um mês depois de cada uma.</span></label>
+        <label for="inicio">Dia da primeira compra<input type="date" id="inicio"><span class="small">O plano começa nesse dia. As próximas compras seguem a frequência escolhida ao lado.</span></label>
+        <label for="freq">Frequência das compras<select id="freq"><option value="mes">A cada mês (mensal)</option><option value="15d">A cada 15 dias (quinzenal)</option><option value="7d">A cada 7 dias (semanal)</option></select><span class="small">Em 15 dias, a 1ª compra leva os pacotes fechados e a 2ª repõe só o que acaba.</span></label>
         <label for="dia">Dia de cozinhar<select id="dia"></select><span class="small">Toda semana, nesse dia.</span></label>
-        <label for="lim">Limite por compra (R$)<input type="text" inputmode="decimal" id="lim"><span class="small">Nos meses mais baratos, o sistema adianta o que não estraga pra segurar os mais caros dentro dele.</span></label>
+        <label for="lim">Limite por compra (R$)<input type="text" inputmode="decimal" id="lim"><span class="small">Nos períodos mais baratos, o sistema adianta o que não estraga pra segurar os mais caros dentro dele.</span></label>
       </div>
       <div class="box">
         <h3>Salvar sozinho no GitHub</h3>
@@ -473,9 +474,9 @@ const recs=[
 ];
 /* guardado: start, dia, lim, trips[i] = {d, done, q, p, c}, pesos[semana] = {comp: g} */
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const DEF=()=>({start:iso(TODAY),dia:0,lim:240,trips:[],pesos:{}});
+const DEF=()=>({start:iso(TODAY),dia:0,freq:"mes",lim:240,trips:[],pesos:{}});
 let st=Object.assign(DEF(),LS.get(KEY,{}));
-const clean=()=>{if(!isDate(st.start))st.start=iso(TODAY);if(st.dia!=="auto"&&!(+st.dia>=0&&+st.dia<=6))st.dia=0;if(!Array.isArray(st.trips))st.trips=[];if(!(toNum(st.lim)>0))st.lim=240;if(!st.pesos||typeof st.pesos!=="object")st.pesos={};delete st.int};
+const clean=()=>{if(!isDate(st.start))st.start=iso(TODAY);if(st.dia!=="auto"&&!(+st.dia>=0&&+st.dia<=6))st.dia=0;if(!["mes","15d","7d"].includes(st.freq))st.freq="mes";if(!Array.isArray(st.trips))st.trips=[];if(!(toNum(st.lim)>0))st.lim=240;if(!st.pesos||typeof st.pesos!=="object")st.pesos={};delete st.int};
 clean();
 const save=()=>{st.upd=Date.now();LS.set(KEY,st);ghQueue()};
 const tr=i=>st.trips[i]||(st.trips[i]={});
@@ -501,11 +502,12 @@ function compute(){
   C1=S0+DAY;while(new Date(C1).getUTCDay()!==cookW)C1+=DAY;
   N0=Math.round((C1-S0)/DAY);shortN=N0<7?N0:0;
   END=Date.UTC(Math.max(2028,new Date(S0).getUTCFullYear()+2)+1,0,1);
+  const nextStep=(t0,k)=>st.freq==="15d"?t0+k*15*DAY:st.freq==="7d"?t0+k*7*DAY:addM(t0,k);
   const T=[{t:S0,exp:true}];let base=0;
   for(let i=1;i<400;i++){
     const x=st.trips[i],prev=T[i-1].t;let t=null,exp=false;
     if(x&&isDate(x.d)){const v=parseDate(x.d);if(v>prev&&v<END){t=v;exp=true}}
-    if(exp)base=i;else{t=addM(T[base].t,i-base);if(t<=prev)t=prev+DAY}
+    if(exp)base=i;else{t=nextStep(T[base].t,i-base);if(t<=prev)t=prev+DAY}
     if(t>=END)break;
     T.push({t,exp});
   }
@@ -588,8 +590,9 @@ function ledger(){
   const ys=y=>{const ts=years[y],tot=ts.reduce((s,t)=>s+cost(t),0),a=Math.max(S0,Date.UTC(+y,0,1)),z=Math.min(END,Date.UTC(+y+1,0,1)),meses=Math.max(1,(z-a)/MES);return {tot,n:ts.length,porCompra:tot/ts.length,meses}};
   $("ledger").innerHTML=Object.keys(years).map(y=>{const s=ys(y);return `<div class="yr"><h3>${y}</h3><p class="ysum">Total <b>${brl(s.tot)}</b> em ${s.n} ${pl(s.n,"compra","compras")}. Média de <b>${brl(s.porCompra)}</b> por compra.</p>${years[y].map(t=>{const d=new Date(t.a);const val=t.done?brl(t.est):t.nGot?`${t.pct}% marcado`:brl(t.est);return `<button type="button" class="lrow${t.i===cur?" on":""}${t.done?" done":""}${t.late?" late":""}" data-i="${t.i}" aria-label="Compra ${t.i+1}, ${dmy(t.a)}"><span class="m">${d.getUTCDate()} ${MA[d.getUTCMonth()]}${t.done?" ✓":""}</span><span class="track"><i style="width:${(t.est/max*100).toFixed(1)}%"></i>${!t.done&&t.nGot?`<u style="width:${(t.gotEst/max*100).toFixed(1)}%"></u>`:""}<s style="left:${(st.lim/max*100).toFixed(1)}%"></s>${t.filled?`<b style="left:calc(${(t.paid/max*100).toFixed(1)}% - 2px)"></b>`:""}</span><span class="v">${val}</span></button>`}).join("")}</div>`}).join("");
   const sum=trips.reduce((s,t)=>s+cost(t),0),meses=(END-S0)/MES,spent=trips.filter(t=>t.done).reduce((s,t)=>s+cost(t),0),over=trips.filter(t=>t.est>st.lim+.01).length;
-  $("allsub").textContent=`${trips.length} compras, uma por mês, de ${dmy(trips[0].a)} até ${dmy(END-DAY)}. Feitas: ${trips.filter(t=>t.done).length}. ${over?`${over} ${pl(over,"compra passa","compras passam")} do seu limite mesmo adiantando o que não estraga (a primeira é sempre a mais cara: a despensa começa vazia).`:"Todas ficam dentro do seu limite."} Toca numa compra pra abrir a lista dela.`;
-  $("allsum").innerHTML=`<div><b>${brl(sum)}</b><span>Total até ${dmy(END-DAY)}</span></div><div><b>${brl(sum/trips.length)}</b><span>Média por compra (por mês)</span></div><div><b>${brl(sum/meses*12)}</b><span>Média por ano${spent?`. Já gastou ${brl(spent)}`:""}</span></div>`;
+  const freqTxt=st.freq==="15d"?"a cada 15 dias":st.freq==="7d"?"toda semana":"uma por mês";
+  $("allsub").textContent=`${trips.length} compras, ${freqTxt}, de ${dmy(trips[0].a)} até ${dmy(END-DAY)}. Feitas: ${trips.filter(t=>t.done).length}. ${over?`${over} ${pl(over,"compra passa","compras passam")} do seu limite mesmo adiantando o que não estraga (a primeira é sempre a mais cara: a despensa começa vazia).`:"Todas ficam dentro do seu limite."} Toca numa compra pra abrir a lista dela.`;
+  $("allsum").innerHTML=`<div><b>${brl(sum)}</b><span>Total até ${dmy(END-DAY)}</span></div><div><b>${brl(sum/trips.length)}</b><span>${st.freq==="mes"?"Média por compra (por mês)":"Média por compra"}</span></div><div><b>${brl(sum/meses)}</b><span>Média por mês${spent?`. Já gastou ${brl(spent)}`:""}</span></div>`;
 }
 /* página Lista */
 const estTxt=r=>r.act>0?(r.paid!=null?"Valor que você informou":`Estimado ${brl(r.est)}${r.fromUser?`, pelo seu preço de ${dm(r.fromUser)}`:""}`):"—";
@@ -602,7 +605,7 @@ function statusLine(t){
   else if(t.late){s.className="status late";s.textContent=`A data desta compra já passou. Se já comprou, toca em "Fiz essa compra"; se ainda não, muda a data pra quando for.`}
   else if(t.i===0){s.className="status";s.textContent="É a primeira compra. A despensa começa vazia, então ela leva pacotes inteiros que duram mais de um mês."}
   else if(x.d){s.className="status";s.textContent="Data marcada por você. As compras depois desta contam a partir dela."}
-  else{s.className="status";s.textContent="Data prevista: um mês depois da compra anterior. Se for comprar em outro dia, muda a data lá embaixo e o resto se ajusta."}
+  else{const per=st.freq==="15d"?"15 dias":st.freq==="7d"?"7 dias":"um mês";s.className="status";s.textContent=`Data prevista: ${per} depois da compra anterior. Se for comprar em outro dia, muda a data lá embaixo e o resto se ajusta.`}
   $("tdone").textContent=t.done?"Desfazer: ainda não comprei":"Fiz essa compra";
   $("tdone").className=t.done?"":t.nBuy&&t.nGot===t.nBuy?"go":"dark";
 }
@@ -707,7 +710,7 @@ function updateCalc(){
 function fillCfg(){
   const sw=new Date(parseDate(st.start)).getUTCDay();
   $("dia").innerHTML=WD.map((d,i)=>`<option value="${i}">${d}</option>`).join("")+`<option value="auto">No dia da compra (${WD[sw].toLowerCase()})</option>`;
-  $("dia").value=String(st.dia);$("inicio").value=st.start;$("lim").value=String(st.lim).replace(".",",");
+  $("dia").value=String(st.dia);$("freq").value=st.freq;$("inicio").value=st.start;$("lim").value=String(st.lim).replace(".",",");
 }
 function render(){compute();renderToday();renderTag();ledger();renderTrip();renderWeek()}
 $("recs").innerHTML=recs.map(r=>`<article class="rec" id="r-${r.id}"><h3>${r.n}</h3><p class="rende">${r.r}</p><h4>${r.h}</h4><ul>${r.i.map(x=>`<li>${x}</li>`).join("")}</ul><h4>Como faz</h4><ol>${r.s.map(x=>`<li>${x}</li>`).join("")}</ol>${r.tip?`<p class="tip">${r.tip}</p>`:""}</article>`).join("");
@@ -724,6 +727,7 @@ window.addEventListener("hashchange",route);
 const say=(id,m)=>{$(id).textContent=m;clearTimeout(say[id]);say[id]=setTimeout(()=>{$(id).textContent=""},5000)};
 $("inicio").addEventListener("change",e=>{if(!isDate(e.target.value))return;st.start=e.target.value;save();fillCfg();cur=null;wSel=null;render();say("msg2","Plano refeito a partir da nova data.")});
 $("dia").addEventListener("change",e=>{st.dia=e.target.value==="auto"?"auto":+e.target.value;save();wSel=null;render()});
+$("freq").addEventListener("change",e=>{if(!["mes","15d","7d"].includes(e.target.value))return;st.freq=e.target.value;save();cur=null;render();say("msg2","Frequência atualizada. As próximas compras foram recalculadas.")});
 $("lim").addEventListener("change",e=>{const v=toNum(e.target.value);if(v>0){st.lim=v;save();render()}else e.target.value=String(st.lim).replace(".",",")});
 $("ledger").addEventListener("click",e=>{const b=e.target.closest(".lrow");if(!b)return;cur=+b.dataset.i;renderTrip();ledger();location.hash="#lista"});
 $("prev").addEventListener("click",()=>{if(cur>0){cur--;renderTrip();ledger()}});
